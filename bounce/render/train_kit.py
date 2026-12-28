@@ -126,8 +126,61 @@ def letter(ch):
     return fn
 
 
+def _cap(k, x, y, z, s=1.0):
+    k.box((1.3 * s, 1.2 * s, 0.3 * s), (x, y, z + 0.15 * s), "#8c1020", bevel=0.05)
+    k.box((1.5 * s, 1.4 * s, 0.45 * s), (x, y - 0.05, z + 0.5 * s), "#171b2e", bevel=0.12)
+    k.box((1.3 * s, 0.7 * s, 0.1), (x, y + 0.8 * s, z + 0.06), "#07080f", bevel=0.03)
+    k.box((0.45 * s, 0.08, 0.35 * s), (x, y + 0.68 * s, z + 0.46 * s), "#ffcf5a", emit=1.0, bevel=0.03)
+
+
+def conductor_cap(k):
+    _cap(k, 0, 0, 0, 1.3)
+
+
+def coat_badge(k):
+    """Insert shot: the Conductor's chest filling the frame, with a wide gold name badge (centre z 6)."""
+    coat = "#171b2e"
+    k.box((11, 0.5, 14), (0, 0, 7), coat, bevel=0.2)
+    for sx in (-1, 1):
+        k.box((1.5, 0.3, 5.5), (sx * 2.0, 0.35, 11.6), "#8c1020", rot=(0, sx * 24, 0), bevel=0.1)
+        for z in (1.2, 3.4):
+            k.sphere(0.36, (sx * 1.3, 0.4, z), "#ffcf5a", emit=0.8)
+        k.box((0.12, 0.1, 13.6), (sx * 4.3, 0.28, 7), "#c99a3a", bevel=0)
+    k.box((5.6, 0.35, 2.7), (0, 0.35, 6.0), GOLD, rough=0.3, bevel=0.25)
+    k.box((5.0, 0.3, 2.1), (0, 0.45, 6.0), "#1c1530", rough=0.5, bevel=0.15)
+    for sx in (-1, 1):
+        k.sphere(0.16, (sx * 2.65, 0.6, 6.0), "#fff0b8", emit=0.5)
+
+
+def coat_pile(k):
+    """The empty coat in a heap, the cap on top, the lantern beside it."""
+    coat = "#232a47"
+    for (sx, sy, sz, x, y, z, r) in ((4.6, 3.4, 0.5, 0, 0, 0.25, 8), (3.6, 2.6, 0.6, -0.3, 0.1, 0.7, -14), (2.5, 1.9, 0.6, 0.3, 0, 1.2, 20)):
+        k.box((sx, sy, sz), (x, y, z), coat, rot=(4, -5, r), bevel=0.2)
+    k.box((0.8, 3.0, 0.5), (2.2, 0.9, 0.35), coat, rot=(0, 0, 50), bevel=0.15)
+    k.box((0.8, 3.0, 0.5), (-2.2, 0.8, 0.35), coat, rot=(0, 0, -40), bevel=0.15)
+    for i in range(5):
+        k.sphere(0.17, (-1.2 + i * 0.6, 1.45, 0.75 + 0.1 * (i % 2)), "#ffcf5a", emit=0.8)
+    k.box((1.6, 0.25, 0.35), (0.2, 1.1, 1.35), "#8c1020", rot=(0, 10, 12), bevel=0.05)
+    _cap(k, 0.2, 0, 1.5, 1.3)
+    k.box((0.9, 0.9, 1.2), (3.4, 0.6, 0.6), GLOW, emit=4.0, bevel=0.08)
+    k.box((1.1, 1.1, 0.18), (3.4, 0.6, 1.28), GOLD, bevel=0.03)
+
+
+def dust_bit(k):
+    """A small patch of dust hiding one letter."""
+    import random
+    r = random.Random(5)
+    k.box((1.15, 0.16, 1.7), (0, 0, 0.85), "#8f8a80", rough=1.0, bevel=0.2)
+    for _ in range(12):
+        k.sphere(r.uniform(0.12, 0.28), (r.uniform(-0.55, 0.55), 0.08, r.uniform(0.15, 1.5)),
+                 r.choice(("#a39d92", "#7d786f", "#b3ada1")), scale=(1, 0.4, 0.8), rough=1.0)
+
+
 BUILDERS = dict(ghost_train=ghost_train, train_door=train_door, station_clock=station_clock, seat_plate=seat_plate,
-                dust_cover=dust_cover, letter_l=letter("L"), letter_e=letter("E"), letter_o=letter("O"))
+                dust_cover=dust_cover, letter_l=letter("L"), letter_e=letter("E"), letter_o=letter("O"), letter_n=letter("N"),
+                letter_s=letter("S"), letter_a=letter("A"), letter_m=letter("M"),
+                coat_badge=coat_badge, coat_pile=coat_pile, dust_bit=dust_bit, conductor_cap=conductor_cap)
 
 
 def conductor(k, pose="down"):
@@ -144,6 +197,8 @@ def conductor(k, pose="down"):
     for sx in (-1, 1):
         k.box((0.62, 1.15, 0.2), (sx * 0.95, 0, 4.0), "#c99a3a", rough=0.3, bevel=0.05)        # epaulettes
         k.box((0.35, 0.2, 0.75), (sx * 0.3, 0.5, 3.85), "#8c1020", rot=(0, sx * 20, 0), bevel=0.05)   # red collar
+    k.box((0.62, 0.1, 0.34), (0.42, 0.58, 3.45), "#c99a3a", rough=0.4, bevel=0.03)            # dusty name badge
+    k.box((0.54, 0.12, 0.26), (0.42, 0.59, 3.45), "#8f8a80", rough=1.0, bevel=0.03)
     k.box((1.15, 1.05, 1.1), (0, 0, 4.6), dark, bevel=0.2)
     for sx in (-1, 1):
         k.box((0.3, 0.1, 0.17), (sx * 0.27, 0.54, 4.65), "#d8fffb", rot=(0, sx * 14, 0), emit=12.0, bevel=0.03)

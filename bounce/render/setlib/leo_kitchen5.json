@@ -1,0 +1,15 @@
+{
+ "ambience": null,
+ "regions": [],
+ "lanes": [],
+ "spots": [],
+ "use": "home kitchen with a long table: 5 chairs and 5 plates",
+ "look": "room",
+ "surface": "tile",
+ "stage": [
+  -11,
+  -2.5,
+  11,
+  8
+ ]
+}

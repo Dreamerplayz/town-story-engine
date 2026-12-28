@@ -80,6 +80,14 @@ PROPS = {
     "letter_l":     dict(size=(1.1, 0.2, 1.4)),
     "letter_e":     dict(size=(1.1, 0.2, 1.4)),
     "letter_o":     dict(size=(1.1, 0.2, 1.4)),
+    "letter_n":     dict(size=(1.1, 0.2, 1.4)),
+    "letter_s":     dict(size=(1.1, 0.2, 1.4)),
+    "letter_a":     dict(size=(1.1, 0.2, 1.4)),
+    "letter_m":     dict(size=(1.1, 0.2, 1.4)),
+    "coat_badge":   dict(size=(11.0, 1.0, 14.0)),
+    "coat_pile":    dict(size=(6.0, 4.0, 2.8)),
+    "dust_bit":     dict(size=(1.2, 0.3, 1.7)),
+    "conductor_cap": dict(size=(2.0, 2.4, 1.1)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
