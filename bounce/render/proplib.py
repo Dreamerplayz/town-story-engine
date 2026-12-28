@@ -614,6 +614,10 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
 
 
+import train_kit  # noqa: E402  (the midnight train: ghost_train, train_door, station_clock, seat_plate ...)
+BUILDERS.update(train_kit.BUILDERS)
+
+
 def build(name, parent=None):
     k = Kit("prop_" + name)
     BUILDERS[name](k)

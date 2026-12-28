@@ -1,0 +1,15 @@
+{
+ "ambience": null,
+ "regions": [],
+ "lanes": [],
+ "spots": [],
+ "use": "outside a house at night, looking through the big kitchen window (table with four plates inside)",
+ "look": "ghost",
+ "surface": "grass",
+ "stage": [
+  -14,
+  1.5,
+  14,
+  14
+ ]
+}

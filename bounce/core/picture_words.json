@@ -129,7 +129,9 @@
    ],
    "need": [
     "prop:plates",
-    "set:dining_room"
+    "set:dining_room",
+    "set:leo_kitchen",
+    "set:leo_window"
    ]
   },
   {
@@ -203,7 +205,8 @@
     "set:bedroom",
     "set:maze_deadend",
     "set:maze_exit",
-    "prop:door_leaf"
+    "prop:door_leaf",
+    "prop:train_door"
    ]
   },
   {
@@ -322,7 +325,8 @@
    "need": [
     "set:dining_room",
     "set:cafeteria",
-    "prop:table"
+    "prop:table",
+    "set:leo_kitchen"
    ]
   },
   {
@@ -340,7 +344,8 @@
    ],
    "need": [
     "set:dining_room",
-    "set:kitchen"
+    "set:kitchen",
+    "set:leo_kitchen"
    ]
   },
   {
@@ -423,7 +428,9 @@
    "need": [
     "set:driveway",
     "set:bedroom",
-    "set:dining_room"
+    "set:dining_room",
+    "set:leo_kitchen",
+    "set:leo_window"
    ]
   },
   {
@@ -454,7 +461,9 @@
     "seated"
    ],
    "need": [
-    "verb:sit"
+    "verb:sit",
+    "verb:seated",
+    "set:ghost_train"
    ]
   },
   {
@@ -994,6 +1003,59 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "train"
+   ],
+   "need": [
+    "prop:ghost_train",
+    "set:ghost_train"
+   ]
+  },
+  {
+   "words": [
+    "station",
+    "platform"
+   ],
+   "need": [
+    "set:ghost_station"
+   ]
+  },
+  {
+   "words": [
+    "conductor"
+   ],
+   "need": [
+    "creature:conductor"
+   ]
+  },
+  {
+   "words": [
+    "clock"
+   ],
+   "need": [
+    "prop:station_clock"
+   ]
+  },
+  {
+   "words": [
+    "chair",
+    "chairs"
+   ],
+   "need": [
+    "set:leo_kitchen",
+    "set:leo_window",
+    "set:dining_room"
+   ]
+  },
+  {
+   "words": [
+    "window"
+   ],
+   "need": [
+    "set:leo_window"
    ]
   }
  ]

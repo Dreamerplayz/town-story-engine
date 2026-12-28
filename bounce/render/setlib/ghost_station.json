@@ -1,0 +1,15 @@
+{
+ "ambience": null,
+ "regions": [],
+ "lanes": [],
+ "spots": [],
+ "use": "the midnight train's platform at night: waiting, the ghost train arriving, doors opening",
+ "look": "ghost",
+ "surface": "tile",
+ "stage": [
+  -24,
+  -5,
+  24,
+  20
+ ]
+}

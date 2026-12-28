@@ -1,0 +1,15 @@
+{
+ "ambience": null,
+ "regions": [],
+ "lanes": [],
+ "spots": [],
+ "use": "inside the midnight train: an aisle of still passengers and the last seat at the end",
+ "look": "ghost",
+ "surface": "wood",
+ "stage": [
+  -3,
+  -7,
+  3,
+  50
+ ]
+}

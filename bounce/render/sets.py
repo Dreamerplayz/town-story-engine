@@ -89,6 +89,13 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     ambient=dict(color="#b48ad8", strength=0.55),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+LOOKS["ghost"] = dict(         # the midnight train: teal moonlight, violet shadows, thick glow, faces still readable
+    exposure=0.1, sat=1.15, contrast=0.08, lift=(0.0, 0.0, 0.0),
+    bloom=0.75, bloom_threshold=0.85, bloom_size=0.65,
+    haze=dict(color="#1c2450", start=34.0, scale=60.0, max=0.85),
+    dof=((18.0, 0.5), (10.0, 3.5), (5.5, 7.0)),
+    sun=dict(energy=2.2, elev=48.0, az=28.0, color="#c9e4ff", angle=3.0),
+    ambient=dict(color="#6a62c8", strength=0.55), night=True)
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
@@ -1228,7 +1235,7 @@ def _sign(p, fps):
     rim = box("sign_rim", (0, -0.03, 0), (w + 0.3, 0.2, 1.7 * sz + 0.3), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
               bevel=0.4)
     rim.parent = root
-    t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
+    t = sets_school.text(txt, (0, 0.2, 0.0), 1.15 * sz, "#ffffff", emit=2.5)
     t.parent = root
     root.location = (x, y, z)
     s0 = p.get("show", 0.0)

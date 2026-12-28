@@ -16,7 +16,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "conductor")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -212,6 +212,9 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
+    elif style == "conductor":                       # the midnight train's Conductor (render/train_kit.py)
+        import train_kit
+        train_kit.conductor(k, pose=arg or "down")
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc

@@ -71,6 +71,15 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    # the midnight train (2026-12-28), render/train_kit.py
+    "ghost_train":  dict(size=(34.0, 9.0, 12.0)),
+    "train_door":   dict(size=(2.2, 0.4, 8.4)),
+    "station_clock": dict(size=(4.7, 0.9, 12.0)),
+    "seat_plate":   dict(size=(4.4, 0.3, 1.9)),
+    "dust_cover":   dict(size=(4.5, 0.3, 2.0)),
+    "letter_l":     dict(size=(1.1, 0.2, 1.4)),
+    "letter_e":     dict(size=(1.1, 0.2, 1.4)),
+    "letter_o":     dict(size=(1.1, 0.2, 1.4)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 

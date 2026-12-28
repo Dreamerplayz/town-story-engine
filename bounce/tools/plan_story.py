@@ -481,6 +481,7 @@ def build_beat(plan, i):
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
+    still = set()                                    # seated passengers: no breathing, no drift
     for d in b.get("do", []):
         verb = d["do"]
         t = at(d.get("at", 0.0))
@@ -629,6 +630,11 @@ def build_beat(plan, i):
                 done = U.hold_ropes(a, done)
             SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
             reactions.append((t, a))
+        elif verb == "seated":                       # already sitting, perfectly still: {"seat": [x, y, yaw, h]}
+            sx_, sy_, sw_, sh_ = d["seat"]
+            a.face(0.0, d.get("face", "blank"))
+            SI.sit(a, -1.5, seat=dict(x=sx_, y=sy_, yaw=sw_, h=sh_, box=False), scene=None, face=d.get("face", "blank"))
+            still.add(d["who"])
         elif verb == "stand":
             SI.stand_up(a, t, face=d.get("face"))
         elif verb in ("lie", "sleep"):              # {"x", "y", "z" (bed top 2.5), "yaw"} or {"on": "bed"}
@@ -768,6 +774,8 @@ def build_beat(plan, i):
                 if tk["id"] == d.get("id"):
                     tk.setdefault("hide", d.get("at", 0.0))
     for name, a in actors.items():
+        if name in still:
+            continue
         if name not in busy:
             SI.hold(a, 0.0, dur, kind="alive")
         else:
