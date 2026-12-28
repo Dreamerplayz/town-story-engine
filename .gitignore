@@ -6,6 +6,7 @@ __pycache__/
 bounce/clips/*/
 !bounce/clips/.keep
 bounce/out/
+ref_style/build/
 cast_lineup.png
 *.log
 
