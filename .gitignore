@@ -12,3 +12,5 @@ cast_lineup.png
 
 # your own recording notes
 FILMING_NOTES.md
+# Roblox items you download with your own key (the bundled ones stay)
+assets/cache/*.bin

@@ -77,8 +77,8 @@ def s9(t):
 SHOTS["s9"] = shot(1.30, {"two": dict(outfit="kid", face="k_wide", size=.76)}, s9, sun=(-.62, -.42, -.66))
 # wardrobe check
 ALL = ["kid", "brother"]+names
-LF = dict(kid="k_worry", brother="b_talk", hoodie="stub")
+LF = dict(kid="k_worry", brother="b_flat", hoodie="stub")
 def lu(t): return dict(cam=((0, 40, 5.5), (0, 0, 5.2), 21), dolls={n: dict(x=(3.5-i % 8)*4.6*.55*2/1.0*.0+(3.5-i % 8)*4.4, y=0 if i < 8 else -.0, phase=0, amt=0) for i, n in enumerate(ALL)})
-SHOTS["lineupA"] = shot(1/24, {n: dict(outfit=n, face=LF.get(n, "smile")) for n in ALL[:8]}, lambda t: dict(cam=((0, 40, 4), (0, 0, 2.9), 10.5), dolls={n: dict(x=(3.5-i)*4.4, y=0, amt=0) for i, n in enumerate(ALL[:8])}))
-SHOTS["lineupB"] = shot(1/24, {n: dict(outfit=n, face=LF.get(n, "smile")) for n in ALL[8:]}, lambda t: dict(cam=((0, 40, 4), (0, 0, 2.9), 10.5), dolls={n: dict(x=(3.5-i)*4.4, y=0, amt=0) for i, n in enumerate(ALL[8:])}))
+SHOTS["lineupA"] = shot(1/24, {n: dict(outfit=n, face=LF.get(n, "smile")) for n in ALL[:8]}, lambda t: dict(cam=((0, 21, 3.6), (0, 0, 2.9), 20), dolls={n: dict(x=(3.5-i)*4.4, y=0, amt=0) for i, n in enumerate(ALL[:8])}))
+SHOTS["lineupB"] = shot(1/24, {n: dict(outfit=n, face=LF.get(n, "smile")) for n in ALL[8:]}, lambda t: dict(cam=((0, 21, 3.6), (0, 0, 2.9), 20), dolls={n: dict(x=(3.5-i)*4.4, y=0, amt=0) for i, n in enumerate(ALL[8:])}))
 

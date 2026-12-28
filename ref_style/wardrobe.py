@@ -81,6 +81,11 @@ def lapels(o, p, col, w=.5, bottom=-.05, inner="#ECE8E0", tie=None, vest=None, d
     if tie: put(o, (np.abs(p.x) < .07+.035*(1-p.y)) & (p.y > max(bottom, .1)) & (p.y < .8), tie); put(o, (np.abs(p.x) < .1-.4*(.88-p.y)) & (p.y > .74) & (p.y < .9), rgb(tie)*1.25)
 
 def top(p, S):
+    if S.get("shirt"):
+        o = fill(p, S.get("skin", SKIN))
+        if S.get("under") and p.part == "torso": o = fill(p, S["under"]); shade(o, p, 31, .1, .88); neck(o, p, S, .34, .26, rgb(S["under"])*.8)
+        if S.get("pants") and p.part == "torso": wear(o, p, S["pants"])
+        wear(o, p, S["shirt"]); return np.clip(o, 0, 1)
     t = S["top"]; k = t["k"]; c = t.get("c", "#888888"); torso = p.part == "torso"; seed = t.get("seed", 1)
     o = fill(p, c); y, u = p.y, p.uo
     wav = .022*smooth(p.uo, y)
@@ -172,6 +177,7 @@ def top(p, S):
 
 # ---------------------------------------------------------------- bottoms
 def bottom(p, S):
+    if S.get("pants"): o = fill(p, S.get("skin", SKIN)); wear(o, p, S["pants"]); return np.clip(o, 0, 1)
     b = S["bot"]; k = b["k"]; c = b["c"]; o = fill(p, c); y = p.y; sd = b.get("seed", 21)
     if k == "distress":          # washed grey jeans, bleached streaks
         f = folds(sd, p.uo, y, 80); g = folds(sd+1, p.uo, y, 240); v = np.clip(.42+.16*f+.07*g, .08, .92); o = v[:, None]*rgb(c)*1.7
@@ -190,6 +196,35 @@ def bottom(p, S):
     if p.up: put(o, p.x < 9, rgb(c)*.6)
     shoes(o, p, b.get("shoe", "#23201d"), b.get("sole", "#EFECE5"))
     return np.clip(o, 0, 1)
+
+# ---------------------------------------------------------------- real Roblox clothing (585x559 classic templates)
+TPL = {}
+def template(aid):
+    """Catalogue id -> template image, premultiplied RGBA floats (cached in assets/cache by rbx.fetch)."""
+    if aid not in TPL:
+        import io; sys.path.insert(0, ROOT)
+        from rbx import fetch, rbxm
+        t = next(x.props.get("ShirtTemplate") or x.props.get("PantsTemplate") for r in rbxm.load(fetch.fetch(aid)) for x in [r]+list(r.descendants()) if x.props.get("ShirtTemplate") or x.props.get("PantsTemplate"))
+        a = np.asarray(Image.open(io.BytesIO(fetch.fetch(t))).convert("RGBA").resize((585, 559), Image.LANCZOS), float)/255; a = a.copy(); a[..., :3] *= a[..., 3:]; TPL[aid] = a
+    return TPL[aid]
+def wear(o, p, aid):
+    """Lay a classic shirt / pants template over the texels of this body part, folded the way Roblox folds it."""
+    t = template(aid); w = 1. if p.part == "torso" else .5; fx, dz = p.x/(2*w), p.z
+    if p.part == "torso": F, Rt, Lf, Bk, Tp, Bt, y0 = 231, 165, 361, 427, (231, 8), (231, 204), 74
+    elif p.part in ("ra", "rl"): F, Rt, Lf, Bk, Tp, Bt, y0 = 217, 151, 19, 85, (217, 289), (217, 485), 355
+    else: F, Rt, Lf, Bk, Tp, Bt, y0 = 308, 506, 374, 440, (308, 289), (308, 485), 355
+    W0 = 128*w; v = y0+(1-p.y)/2*128
+    if p.up: X, Y = Tp[0]+(.5-fx)*W0, Tp[1]+(.5-dz)*64
+    elif p.down: X, Y = Bt[0]+(.5-fx)*W0, Bt[1]+(.5+dz)*64
+    elif p.front: X, Y = F+(.5-fx)*W0, v
+    elif p.back: X, Y = Bk+(.5+fx)*W0, v
+    elif p.nx > 0: X, Y = Rt+(.5-dz)*64, v
+    else: X, Y = Lf+(.5+dz)*64, v
+    lo = lambda q, a, n: np.clip(q, a+.6, a+n-.6)           # stay inside the panel: never bleed in the background art
+    if p.up: X, Y = lo(X, Tp[0], W0), lo(Y, Tp[1], 64)
+    elif p.down: X, Y = lo(X, Bt[0], W0), lo(Y, Bt[1], 64)
+    else: b = F if p.front else Bk if p.back else Rt if p.nx > 0 else Lf; X, Y = lo(X, b, W0 if (p.front or p.back) else 64), lo(Y, y0, 128)
+    c = np.stack([map_coordinates(t[..., i], [Y-.5, X-.5], order=1) for i in range(4)], 1); o[:] = o*(1-c[:, 3:])+c[:, :3]
 
 # ---------------------------------------------------------------- the cast: outfit + hair + skin
 def paint(name):
@@ -262,12 +297,14 @@ def face(name, eyes="oval", mouth="smile", brow=None, hair=None, look=0):
     if mouth == "half": bowl(.125*k, .10*k, m-.045*k, RED)
     if mouth == "open": bowl(.118*k, .31*k if k == 1 else .19, .475 if k == 1 else .60, RED)
     if mouth == "small": bowl(.072*k if k == 1 else .062, .13*k, m-.05*k, RED, .03)
+    if mouth == "fear":                                           # open and turned down: domed top, flat bottom
+        q = arc(cx, m+.075, .10, .135, 180, 360)+[(cx+.085, m+.095), (cx-.085, m+.095)]; poly(q, RED); stroke(q+[q[0]], .034*s)
     if mouth == "laugh": bowl(.112, .30, .475, WHT)
     if hair == "goatee":                                          # arched moustache, separate chin patch
         stroke(arc(cx, .60, .125, .095, 188, 352), .046*s, FUR); d.rounded_rectangle([(cx-.075)*s, .80*s, (cx+.075)*s, .885*s], int(.035*s), fill=FUR)
     im.resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, "faces", name+".png"))
 FACES = {"smile": {}, "frown": dict(mouth="uneasy", brow="sad"), "flat": dict(mouth="flat"), "half": dict(eyes="white", mouth="flat"), "stub": dict(eyes="white", mouth="flat", hair="stubble"), "happy": dict(eyes="happy"),
- "k_flat": dict(mouth="uneasy", brow="sad"), "k_worry": dict(mouth="grit", brow="sad"), "k_shock": dict(eyes="white", mouth="small"), "k_ring": dict(eyes="white", mouth="flat"),
+ "k_flat": dict(mouth="uneasy", brow="sad"), "k_worry": dict(mouth="grit", brow="sad"), "k_shock": dict(eyes="white", mouth="fear"), "k_ring": dict(eyes="white", mouth="flat"),
  "k_look": dict(mouth="uneasy", brow="sad", look=.06), "k_wide": {}, "k_laugh": dict(mouth="laugh"), "k_blink": dict(eyes="shut", mouth="uneasy"),
  "b_flat": dict(mouth="flat", brow="mad", hair="goatee"), "b_small": dict(mouth="small", brow="mad", hair="goatee"), "b_talk": dict(mouth="half", brow="mad", hair="goatee"), "b_open": dict(mouth="open", brow="mad", hair="goatee"), "b_blink": dict(eyes="shut", mouth="flat", hair="goatee")}
 if __name__ == "__main__":

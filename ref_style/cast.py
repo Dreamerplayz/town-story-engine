@@ -24,3 +24,12 @@ CAST = {
  "beanie":  dict(hair=("zoe", 82563746282309, "#EDE9E4"), top=dict(k="stripes", c="#3A3A3E", c2="#B9B2A4", n=3.4, seed=17), bot=dict(k="jeans", c="#2C3448", shoe="#E8E4DC")),
 }
 
+# Real Roblox catalogue clothing (ids). Anything not listed keeps its painted garment.
+_REAL = {
+ "brother": dict(pants=732302358), "hoodie": dict(shirt=7375563093, pants=124921791), "plaid": dict(shirt=9069617976, pants=124921791),
+ "convict": dict(pants=11887310541), "suit": dict(shirt=10268730314, pants=5330985959), "suit2": dict(shirt=132833751, pants=5330985959),
+ "green": dict(pants=11887310541), "red": dict(under="#E6E1D8", shirt=515102972, pants=9328549614), "olive": dict(shirt=2072082108, pants=732302358),
+ "checker": dict(pants=7127503344), "denim": dict(pants=5910814765), "isle": dict(shirt=11379755463, pants=11887310541),
+ "trench": dict(pants=5330985959), "beanie": dict(shirt=13336456544, pants=7127503344),
+}
+for _n, _r in _REAL.items(): CAST[_n].update(_r)
