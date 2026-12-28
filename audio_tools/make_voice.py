@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import json
 import os
+import subprocess
 import sys
 import urllib.request
 
@@ -96,6 +97,16 @@ def elevenlabs(text, voice, speed, out_dir):
     return path
 
 
+def shift_pitch(path, pitch):
+    """Raise (>1) or lower (<1) the pitch of a voice file in place; the talking speed stays the same."""
+    import soundfile as sf
+    sr = sf.info(path).samplerate
+    tmp = os.path.join(os.path.dirname(path), "_pitch" + os.path.splitext(path)[1])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-af", "asetrate=%d,aresample=%d,atempo=%.5f"
+                    % (round(sr * pitch), sr, 1.0 / pitch), tmp], check=True)
+    os.replace(tmp, path)
+
+
 PROVIDERS = dict(edge=edge, kokoro=kokoro, elevenlabs=elevenlabs)
 
 
@@ -103,6 +114,7 @@ def make(clip, provider=None, voice=None, speed=None):
     cfg = settings.load()["voice"]
     provider = provider or cfg.get("provider", "edge")
     speed = float(speed or cfg.get("speed", 1.1))
+    pitch = max(0.5, min(2.0, float(cfg.get("pitch") or 1.0)))
     text = open(os.path.join(clip, "script.txt"), encoding="utf8").read().strip()
     out_dir = os.path.join(clip, "audio")
     os.makedirs(out_dir, exist_ok=True)
@@ -115,12 +127,16 @@ def make(clip, provider=None, voice=None, speed=None):
         v = (v or DEFAULT_VOICE[p]).split(" ")[0]
         try:
             path = PROVIDERS[p](text, v, speed, out_dir)
-            print("voice made with %s (%s) -> %s" % (p, v, path))
-            return path
+            break
         except Exception as e:  # noqa: BLE001  (try the next free one)
             print("the %s voice did not work: %s" % (p, e))
-    sys.exit("No voice could be made. Check your internet, or record yourself and save it as "
-             + os.path.join(out_dir, "vo_raw.mp3"))
+    else:
+        sys.exit("No voice could be made. Check your internet, or record yourself and save it as "
+                 + os.path.join(out_dir, "vo_raw.mp3"))
+    if pitch != 1.0:
+        shift_pitch(path, pitch)
+    print("voice made with %s (%s, pitch x%.2f) -> %s" % (p, v, pitch, path))
+    return path
 
 
 def main():
