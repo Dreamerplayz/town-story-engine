@@ -15,8 +15,7 @@ STORY = opt("--story", ""); SH = importlib.import_module(STORY+".shots" if STORY
 SHOT = A[0]; RES = [int(v) for v in opt("--res", "1080x1920").split("x")]; SAMPLES = int(opt("--samples", 16)); STEP = int(opt("--step", 1))
 OUT = opt("--out", os.path.join(B, STORY, "frames", SHOT)); os.makedirs(OUT, exist_ok=True)
 lin = lambda h: tuple(((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in WD.rgb(h))+(1,)
-FOG, SKY = "#B9AD9F", "#A0968F"
-SET = SH.SHOTS[SHOT].get("set", "road"); spec0 = SH.SHOTS[SHOT]; ENV = dict(stage.SETS[SET][1], **SH.SHOTS[SHOT].get("env", {}))
+SET = SH.SHOTS[SHOT].get("set", "road"); spec0 = SH.SHOTS[SHOT]; ENV = dict(stage.SETS[SET][1], **SH.SHOTS[SHOT].get("env", {})); FOG, SKY = ENV.get("haze", ("#B9AD9F", "#A0968F"))
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col = sc.collection
 sc.render.engine = "BLENDER_EEVEE"; sc.render.resolution_x, sc.render.resolution_y = RES; sc.render.fps = SH.FPS
 ee = sc.eevee; ee.taa_render_samples = SAMPLES

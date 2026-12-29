@@ -325,7 +325,8 @@ for q, kw in (("s", {}), ("n", dict(nose=1)), ("m", dict(lash=1)), ("r", dict(la
     FACES.update({q+"_"+k: dict(kw, **v) for k, v in dict(flat=dict(mouth="flat"), smile={}, sad=dict(mouth="sad", brow="sad"), worry=dict(mouth="grit", brow="sad"), shock=dict(eyes="white", mouth="fear"), scream=dict(eyes="white", mouth="scream"),
         small=dict(mouth="small"), half=dict(mouth="half"), open=dict(mouth="open"), ssmall=dict(mouth="small", brow="sad"), shalf=dict(mouth="half", brow="sad"), happy=dict(eyes="happy"), laugh=dict(eyes="happy", mouth="laugh"), mad=dict(mouth="uneasy", brow="mad"), blink=dict(eyes="shut", mouth="flat"), sleep=dict(eyes="shut", mouth="small"),
         sneeze=dict(eyes="squint", mouth="scream"), sick=dict(eyes="oval", mouth="wavy", brow="sad"), cry=dict(mouth="shalf" and "fear", brow="sad", tears=1), tears=dict(mouth="smile", tears=1), look=dict(mouth="uneasy", look=.06), evil=dict(mouth="smile", brow="mad")).items()})
-FACES.update(sub_grin=dict(mouth="grin"), sub_smile={}, p_grin=dict(mouth="grin", brow="mad"), p_flat=dict(mouth="flat", brow="mad"), c_grin=dict(mouth="grin"))
+FACES.update(sub_grin=dict(mouth="grin"), sub_smile={}, p_grin=dict(mouth="grin", brow="mad"), p_flat=dict(mouth="flat", brow="mad"), c_grin=dict(mouth="grin"),
+             p_yell=dict(mouth="scream", brow="mad"), p_none=dict(eyes="white", mouth=""), p_shock=dict(eyes="white", mouth="fear"), p_sneeze=dict(eyes="squint", mouth="grin"), p_happy=dict(eyes="happy"))
 if __name__ == "__main__":
     for f in ("wear", "hair", "faces"): os.makedirs(os.path.join(OUT, f), exist_ok=True)
     for n, k in FACES.items(): face(n, **k)

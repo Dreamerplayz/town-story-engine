@@ -105,7 +105,31 @@ def under():
     for x in (-9, -4.5, 0, 4.5, 9):
         for y in (0, -6, -12, -18): o += desk(x, y, "#6F5A42")
     return o+[b((0, -9+0*i, 10.8), (.8, 3, .1), "*#CFE0B8") for i in range(1)]
+# ---- part 2: under the school
+def person(x, y, r):                                  # far-away kid or grown-up at a desk, a few boxes
+    top = r.choice(["#8E2420", "#33566E", "#5B7A45", "#C99A3A", "#6B4A72", "#D8D2C4", "#3A3A3E"]); hair = r.choice(["#2B211D", "#5A3222", "#C9A24A", "#8A4A2A", "#1B1615", "#B9B4AC"]); S = "#F3C68F"
+    return [b((x, y, 2.05), (1.5, .75, 1.5), top), b((x, y, 3.3), (.95, .92, .95), S), b((x, y-.06, 3.72), (1.1, 1.04, .42), hair), b((x, y-.42, 3.4), (1.08, .3, .9), hair)]+[b((x+g*1.1, y+.62, 2.3), (.62, 1.5, .6), top) for g in (-1, 1)]+[b((x+g*.18, y+.47, 3.38), (.13, .04, .27), "#1d1b1a") for g in (-1, 1)]+[b((x, y+.47, 3.02), (.3, .04, .07), "#1d1b1a")]
+CX, CY = (-22.5, -18, -13.5, -9), (10, 5, 0, -5, -10)
+def cellar(people=True):                              # wide room, one empty aisle, stairs up to the little red door at the back
+    r = random.Random(8); W = "#6E675E"; o = room(27, 26, 24, W, "#5B554E", "#57514A", y1=34)+[b((0, 34.2, 12), (54, .5, 24), W), b((0, 33.9, 1.7), (54, .12, 3.4), "#57514A")]
+    for x in CX+tuple(-v for v in CX):
+        for y in CY: o += desk(x, y, "#8A6E4E")+(person(x, y, r) if people else [])
+    o += [q for x in (-4.6, 4.6) for y in CY for q in desk(x, y, "#8A6E4E")]
+    o += [b((0, -17.6-i*1.2, .3*(i+1)), (9, 1.2, .6*(i+1)), "#8D8578") for i in range(6)]+[b((0, -25.2, 1.8), (9, 2.6, 3.6), "#8D8578")]
+    o += [b((0, -25.95, 6.3), (3.2, .1, 5.4), "#0A0808")]+[b((g*1.8, -25.8, 6.4), (.4, .5, 5.8), "#4A3F33") for g in (-1, 1)]+[b((0, -25.8, 9.3), (4, .5, .4), "#4A3F33")]
+    return o+[b((x, y, 23.7), (5, 1.2, .2), "*#FFF3D6") for x in (-14, 0, 14) for y in (-14, 2)]
+def downstairs():                                     # seen from the top, going down and down
+    o = [b((0, 6, -.25), (9, 13, .5), "#8D8578")]+[b((0, -1.1-i*1.2, -.45-i*.8), (9, 1.25, .9), "#8D8578" if i % 2 else "#7F776B") for i in range(46)]
+    return o+[b((g*4.75, -22, -14), (.5, 72, 60), "#57514A") for g in (-1, 1)]+[b((0, -57, -30), (10, .5, 30), "#0A0808")]+[b((g*4.4, -6-i*9, 3.5-i*6), (.3, .6, .9), "*#FFC27A") for g in (-1, 1) for i in range(4)]
+def car():
+    o = [b((0, 0, 1.7), (5.2, 11, 1.7), "#B5443A"), b((0, -.6, 3.3), (4.6, 5.6, 1.7), "#33465a"), b((0, -.6, 4.25), (4.8, 5.8, .3), "#B5443A"), b((0, 5.55, 1.1), (5.4, .3, .5), STEEL), b((0, 5.55, 1.75), (2.4, .1, .6), "#1d1b1a")]
+    return o+[s((g*1.9, 5.5, 1.85), .42, "*#FFF1C2", (1, .4, 1)) for g in (-1, 1)]+[c((g*2.5, y, .95), .95, .6, "#1d1b1a", "x") for g in (-1, 1) for y in (3.4, -3.4)]
+CELL = dict(NIGHT, fog=(60, 400)); LIT = dict(DAY, power=1.5, sun=(-.35, -.55, -.76), suncol=(1, .95, .86), amb="#C2B8AC", ambp=.72)
+NOUT = dict(sun=(-.5, -.55, -.66), power=1.7, suncol=(.62, .74, 1), amb="#7C92C6", ambp=.85, fog=(22, 230), haze=("#3C4A6B", "#1D2745"), lamps=[])
 SETS = {
+ "cellardark": (cellar, dict(CELL, power=.9, amb="#7F8CAE", ambp=.74, lamps=[((0, 8, 10), "#E2E6BE", 4600), ((0, -13, 11), "#E2E6BE", 4200)])), "cellar": (cellar, LIT), "cellarempty": (lambda: cellar(False), LIT),
+ "down": (downstairs, dict(CELL, power=.5, ambp=.42, haze=("#0B0C12", "#0B0C12"), lamps=[((0, 3, 6), "#FFD9A0", 900), ((0, -12, 1), "#FFC27A", 3000), ((0, -26, -9), "#FFC27A", 3000), ((0, -40, -18), "#D86A3A", 2500)])),
+ "frontnight": (front, NOUT), "sunrise": (front, dict(OUT, suncol=(1, .78, .5), amb="#D8B49A", ambp=.75, haze=("#E8B98C", "#C98F86"))),
  "road": (lambda: [], OUT), "class": (classroom, DAY), "classnight": (classroom, env(NIGHT, ambp=.6, lamps=[((3, 3, 7), "#FFD08A", 1400)])), "board": (boardwall, DAY), "hall": (hall, env(DAY, power=1.7)), "halldark": (hall, env(NIGHT, power=1.5, suncol=(.95, .88, .80), amb="#A3968C", ambp=.6, lamps=[((0, -21, 8), "#FFD9A0", 700)])),
  "front": (front, OUT), "lake": (lake, env(OUT, fog=(40, 330))), "samroom": (lambda: samroom()+window(1.2, -7.95, 7.4, 4.2, 3.8, "#D8E6E8", "#C8584A")+lamp(6.6, -5.6, 2.3, False), DAY),
  "samnight": (lambda: samroom()+window(1.2, -7.95, 7.4, 4.2, 3.8, "#22335C", "#C8584A")+lamp(6.6, -5.6, 2.3), env(NIGHT, ambp=.6, lamps=[((6.2, -3.0, 5), "#FFC27A", 1000)])),
@@ -120,6 +144,17 @@ SETS = {
 def paper(tex, w=1.5, h=1.9): return [t((0, .02, 0), (w, h), tex), b((0, 0, 0), (w, .02, h), "#EFE4C8")]
 def clock(): return [c((0, 0, .9), .75, .5, "#C8392B", "y"), t((0, .28, .9), (1.2, 1.2), "clock7.png"), s((.45, 0, 1.75), .28, "#D9B55A"), s((-.45, 0, 1.75), .28, "#D9B55A"), b((.4, 0, .12), (.15, .2, .35), "#333"), b((-.4, 0, .12), (.15, .2, .35), "#333")]
 PROPS = {
+ "car": car, "hat": lambda: [c((0, 0, 0), .92, .1, "#17171B"), c((0, 0, .5), .6, 1.0, "#17171B"), c((0, 0, .16), .62, .2, "#A3201B")], "notefold": lambda: [b((0, 0, 0), (1.0, .07, .62), "#E3C766"), b((0, .03, .16), (.98, .05, .3), "#D2B24E"), b((0, .06, .3), (.34, .04, .16), "#EFE7D2")],
+ "notefoldbig": lambda: [b((0, 0, 0), (6.4, .3, 4.0), "#E3C766"), b((0, .14, 1.0), (6.36, .12, 2.0), "#D2B24E", (4, 0, 0)), b((0, .3, 2.0), (1.7, .06, .9), "#F1E9D6")],
+ "noteprin": lambda: paper("note_prin.png"), "noteprinbig": lambda: [t((0, .06, 0), (6.4, 8.2), "note_prin.png"), b((0, 0, 0), (6.4, .05, 8.2), "#E0CB92")], "notesam": lambda: paper("note_sam2.png"), "notesam1big": lambda: [t((0, .06, 0), (6.4, 8.2), "note_sam1.png"), b((0, 0, 0), (6.4, .05, 8.2), "#E0CB92")], "notesam2big": lambda: [t((0, .06, 0), (6.4, 8.2), "note_sam2.png"), b((0, 0, 0), (6.4, .05, 8.2), "#E0CB92")],
+ "crayon": lambda: [c((0, 0, 0), .16, 1.0, "#D8362A"), c((0, 0, .6), .16, .24, "#D8362A", "z", .04), c((0, 0, 0), .165, .5, "#F0EADC")], "crayonbig": lambda: [c((0, 0, 0), .5, 4.4, "#D8362A"), c((0, 0, 2.6), .5, .9, "#D8362A", "z", .12), c((0, 0, -.2), .52, 2.4, "#F0EADC")],
+ "aislefolk": lambda: [q for y in (9, 4, -1, -6, -11) for q in desk(0, y, "#8A6E4E")+person(0, y, random.Random(y+40))], "doorglow": lambda: [b((0, 0, 0), (3.2, .1, 5.4), "*#FFE9B8")], "grin": lambda: [t((0, 0, 0), (1, .64), "grin.png")], "chefhat": lambda: [c((0, 0, .2), .58, .5, "#F6F3EA"), s((0, 0, .62), .72, "#FFFFFF", (1, 1, .55))], "shades": lambda: [b((g*.27, 0, 0), (.44, .08, .3), "#141416") for g in (-1, 1)]+[b((0, 0, .1), (.9, .07, .07), "#141416")],
+ "chair": lambda: [b((0, .9, 1.3), (2.6, 3.4, .2), "#D8483A"), b((0, -1.7, 2.7), (2.6, .2, 3.4), "#EDE3CE", (28, 0, 0))]+[b((g*1.2, k, .6), (.16, .16, 1.3), WOOD) for g in (-1, 1) for k in (-.6, 2.4)], "umbrella": lambda: [c((0, 0, 4), .12, 8, CREAM), c((0, 0, 8.3), 4.2, 1.5, "#D8483A", "z", .1), c((0, 0, 8.32), 2.6, .95, CREAM, "z", .1)], "sand": lambda: [b((0, 0, .2), (60, 22, 1.0), "#D9BF8C")],
+ "coat": lambda: [b((0, 0, 0), (1.7, .95, 1.75), "#33566E"), b((0, .5, 0), (.12, .06, 1.7), "#E9E4DA")]+[b((g*1.12, .1, .1), (.62, .8, 1.5), "#33566E") for g in (-1, 1)], "icekeys": lambda: [b((0, 0, 0), (1.5, 1.0, 1.2), "#A9D3E2"), b((-.35, .52, .25), (.5, .03, .3), "#DDF1F7"), c((0, 0, .85), .3, .1, "#D9B55A", "y"), b((.3, .53, -.2), (.18, .05, .7), "#D9B55A", (0, 24, 0)), s((0, 0, 1.25), .24, "#C8392B")],
+ "frontdesk": lambda: [b((0, 0, 1.7), (9, 2.2, 3.4), WOOD), b((0, 0, 3.5), (9.6, 2.8, .25), "#B98B5A"), b((0, 1.15, 1.8), (8, .1, 2.2), "#9C7049"), b((2.6, 0, 4.2), (1.6, .3, 1.2), "#2A2D2E"), c((-2.8, 0, 3.85), .35, .5, "#D9B55A", "z", .1)], "cafe": lambda: [t((0, -25.5, 0), (1, 1), "noentry.png")] if 0 else [b((0, 0, 4.2), (6.4, .3, 8.4), "#7E9B8E"), b((0, .1, 4.2), (.12, .3, 8.2), DARK), t((0, .2, 9.2), (6.2, 1.35), "cafeteria.png")]+[b((g*1.6, .18, 5.6), (1.6, .06, 2.4), "#33465a") for g in (-1, 1)],
+ "tinydesk": lambda: desk(0, 0, "#8A6E4E"), "tally": lambda: [t((0, .06, 0), (8, 5), "tally.png")], "padlock": lambda: [b((0, 0, 0), (1.5, .5, 1.3), "#D9B55A"), c((0, 0, .7), .55, .2, STEEL, "y"), s((0, .28, 0), .16, "#2A2D2E")], "kingdoor": lambda: [q[:1]+(tuple(v*.63 for v in q[1]),)+((q[2]*.63,) if q[0] == "s" else (tuple(v*.63 for v in q[2]),))+q[3:] for q in door("#A3201B", 5, 8.6)],
+ "monday": lambda: [b((0, 0, 0), (6, .12, 6.4), CREAM), t((0, .09, 0), (5.7, 6.1), "monday.png")], "podium": lambda: [b((0, 0, 1.9), (2.8, 1.6, 3.8), WOOD), b((0, .2, 3.95), (3.2, 2.0, .2), "#B98B5A", (12, 0, 0)), t((0, .84, 2.2), (2.7, .62), "principal.png")],
+ "drops": lambda: [s((random.Random(i).uniform(-7, 7), random.Random(i+40).uniform(-6, 4), random.Random(i+80).uniform(0, 5)), random.Random(i+3).uniform(.05, .16), "#B7AC9A") for i in range(70)], "blast": lambda: [s((random.Random(i).uniform(-1, 1)*(.4+u*.22), -u, random.Random(i+80).uniform(-1, 1)*(.4+u*.22)), random.Random(i+3).uniform(.05, .17), "#D9EEF2") for i in range(150) for u in (random.Random(i+40).uniform(0, 9),)], "sheets": lambda: [b((random.Random(i).uniform(-9, 9), random.Random(i+40).uniform(-7, 7), random.Random(i+80).uniform(0, 7)), (1.0, .04, 1.3), "#F6F1E4", (i*37, i*61, i*23)) for i in range(26)],
  "bus": bus, "desk": desk, "table": table, "door": door, "dogdoor": lambda: [p for p in door(dog=True)]+[b((-1.9, 0, 1.55), (2.5, .34, 3.0), "#2A1A12")], "flap": lambda: [b((0, 0, -1.35), (2.2, .1, 2.7), "#3B3B3D"), b((0, 0, -.05), (2.5, .4, .15), CREAM)], "reddoor": lambda: door("#A3201B", 5, 8.6),
  "paperpile": lambda: [b((random.Random(i).uniform(-.12, .12), random.Random(i+50).uniform(-.1, .1), .05+i*.11), (1.5, 1.1, .1), ["#F3EEDF", "#E6DFCB"][i % 2], (0, 0, random.Random(i+9).uniform(-14, 14))) for i in range(16)], "sheet": lambda: [b((0, 0, 0), (1.0, .03, 1.3), "#F6F1E4")],
  "controller": lambda: [b((0, 0, 0), (1.3, .6, .28), "#2B2B31"), c((.4, 0, .18), .14, .12, "#C8392B"), c((-.4, 0, .18), .14, .12, "#E8E4DA")], "pencil": lambda: [c((0, 0, 0), .07, 1.2, "#E9A91C", "z")],

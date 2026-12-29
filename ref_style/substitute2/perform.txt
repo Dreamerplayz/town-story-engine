@@ -1,0 +1,102 @@
+# speed | pitch | loudness | pause after | text      (one row = one spoken line)
+1.10|1.00|0|.08|In this town,
+1.08|1.01|1|.14|my mom was a substitute,
+1.02|0.98|0|.36|and I never knew.
+1.04|0.98|0|.34|The stranger in the doorway was my REAL mom.
+1.04|0.99|0|.14|She held out her hand.
+0.98|0.97|-1|.32|It was shaking.
+0.98|1.04|-1|.20|"You were four," she said.
+1.00|1.03|0|.20|"I missed one day."
+0.94|1.01|-1|.38|"Just one."
+1.08|0.98|0|.20|So the Principal took her under the school.
+0.96|0.96|1|.40|For SIX years.
+1.06|1.00|0|.20|But she had left a note.
+0.98|1.03|-1|.26|"Love him like I would."
+1.00|0.99|0|.28|And the substitute did.
+1.10|1.01|0|.12|Every fever.
+1.12|1.03|1|.12|Every shopping cart!
+0.98|0.98|0|.42|Every single day.
+1.08|1.00|0|.18|I looked at the tiny shoes.
+1.06|0.99|0|.28|She didn't know I had grown up.
+1.10|1.02|0|.16|So I put them on.
+1.08|1.02|1|.28|They only fit my toes!
+1.10|1.03|1|.28|She laughed so hard, she cried again.
+1.02|0.97|0|.26|Then I stopped laughing.
+1.00|1.02|1|.18|"Wait."
+1.08|1.03|1|.34|"If you're up here, where's my OTHER mom?"
+0.98|0.97|0|.40|She looked down at the floor.
+1.06|0.98|0|.24|Substitutes who miss a day go under the school too.
+1.00|0.96|1|.38|And at sunrise, he locks that door FOREVER.
+1.10|1.00|0|.20|It was four in the morning.
+1.18|1.03|1|.12|So I grabbed my coat!
+1.18|1.03|1|.18|My real mom grabbed the car keys!
+1.10|1.01|0|.36|I had hidden them in the freezer.
+1.02|0.97|0|.20|The school was dark.
+1.06|0.99|-1|.14|We crawled past the front desk.
+1.06|0.99|-1|.22|We tiptoed past the cafeteria.
+1.04|1.00|0|.22|Then I felt a sneeze coming.
+1.14|1.04|-1|.14|"Not now. Not now!"
+1.12|1.01|0|.18|My mom pinched my nose.
+1.12|1.04|1|.36|It came out of my EARS!
+1.02|0.97|0|.22|At the end of the hall was a red door.
+0.98|0.95|0|.38|Behind it, the stairs went down forever.
+1.02|0.98|1|.24|At the bottom were HUNDREDS of people.
+1.10|1.00|0|.12|The bus driver.
+1.10|1.01|0|.12|The real Jax.
+1.10|1.02|0|.16|Three lunch ladies.
+1.00|0.96|-1|.32|All sitting at tiny desks, in the dark.
+1.02|0.98|0|.22|And in the very last row, somebody was humming.
+1.08|1.07|2|.22|"Mom!"
+1.02|1.00|0|.22|She turned around.
+1.00|1.05|0|.16|"Sam?"
+1.08|1.03|0|.12|"You should be in bed."
+1.10|1.04|1|.26|"You'll get sick!"
+1.10|1.02|1|.30|I hugged her so hard, the desk fell over!
+1.02|0.99|0|.22|Then my two moms looked at each other.
+0.98|0.97|0|.36|Nobody said a word.
+0.98|1.01|0|.26|"You kept him safe," said one.
+0.98|1.03|0|.44|"You wrote a good note," said the other.
+1.06|0.98|1|.20|Then the lights came on.
+1.02|0.96|0|.22|The Principal was standing on the stairs.
+1.06|0.98|1|.16|He was twice as tall as the door!
+0.98|0.95|0|.32|And he never stopped smiling.
+0.94|0.92|0|.18|"One boy," he said.
+0.94|0.92|0|.20|"One mom."
+0.88|0.90|2|.40|"PICK."
+1.00|0.98|0|.18|I looked at the mom who had me.
+0.98|0.99|0|.26|I looked at the mom who raised me.
+1.08|0.99|1|.18|The clock said one minute to sunrise!
+0.92|0.92|3|.14|"PICK!" he yelled.
+1.06|0.98|2|.42|And the whole room shook!
+1.04|0.99|0|.18|And right then...
+1.06|1.03|2|.34|I SNEEZED!
+1.10|1.02|1|.16|It was the biggest sneeze of my life!
+1.18|1.03|1|.12|It blew his hat off!
+1.16|1.03|1|.26|It spun him all the way around!
+1.02|0.98|0|.24|And that's when I saw it.
+1.00|0.97|0|.22|There was something stuck to his back.
+1.02|0.97|0|.18|It was old, and yellow, and folded in half.
+0.96|0.99|1|.32|It was a NOTE.
+0.96|0.96|0|.34|"Watch the school until I get back."
+0.94|0.96|2|.46|The PRINCIPAL was a substitute too!
+1.06|0.99|0|.22|And a substitute has to do everything on the note.
+1.18|1.03|1|.12|I grabbed a crayon!
+1.12|0.99|1|.12|He reached for me!
+1.16|1.02|1|.12|My moms each grabbed one of his legs!
+1.18|1.03|1|.26|I jumped on his back, and I wrote as fast as I could!
+1.00|1.01|1|.24|"Let EVERYONE go."
+1.00|1.01|0|.44|"Then take tomorrow off."
+0.98|0.97|0|.24|He read it.
+1.02|0.98|0|.34|His smile finally fell off.
+1.12|1.02|2|.16|The red door burst open!
+1.12|1.03|1|.24|Hundreds of people ran out into the sun!
+1.10|1.01|0|.14|Jax met the other Jax.
+1.10|1.03|1|.26|They high fived!
+1.06|0.99|0|.14|And the next day, for the first time ever,
+1.00|0.98|1|.38|the PRINCIPAL missed a day!
+1.06|1.01|0|.24|Now nobody gets replaced anymore.
+1.10|1.02|0|.16|I even stayed home sick once.
+1.04|1.04|1|.30|It was AMAZING!
+1.02|0.99|0|.24|And I never had to pick.
+1.00|1.01|0|.34|I have two moms now.
+0.96|1.00|0|.10|One of them does Mondays.

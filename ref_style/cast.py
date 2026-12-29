@@ -28,6 +28,7 @@ CAST = {
 CAST.update({
  "mom":     dict(CAST["red"], hair=("mom", 14770789212, "#5A3222")),
  "real":    dict(CAST["isle"], hair=("nora", 10154313766, "#EBCF3A")),          # Sam's yellow hair: the clue
+ "kidcoat": dict(CAST["kid"], top=dict(k="jacket", c="#33566E", open=.2, inner="#EFCB1D", cuff="#E9E4DA", seed=41)),     # Sam in his coat (part 2)
  "head":    dict(CAST["suit2"], hair=("principal", 15280099803, "#6E6A66")),
  "driver":  dict(hair=("ben", 119537025570923, "#2B211D"), top=dict(k="jacket", c="#34506E", open=.1, inner="#E9E4DA", seed=31), bot=dict(k="slacks", c="#23262C", shoe="#15120f")),
 })
