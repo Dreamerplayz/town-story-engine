@@ -262,7 +262,7 @@ def paint(name):
 # ---------------------------------------------------------------- faces, measured off the reference heads
 # (fractions of the head front: eyes .25 apart, oval .10 x .23 centred at y .29; smile = deep U .27 wide, .50 -> .74)
 INK, RED, WHT, FUR = (40, 35, 34, 255), (233, 78, 62, 255), (250, 249, 246, 255), (58, 38, 32, 255)
-def face(name, eyes="oval", mouth="smile", brow=None, hair=None, look=0):
+def face(name, eyes="oval", mouth="smile", brow=None, hair=None, look=0, nose=0, tears=0, lash=0):
     s = 2048; im = Image.new("RGBA", (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im); T = int(.040*s); ey = .29
     def stroke(pts, w=T, c=INK):                                   # round-capped line
         q = [(x*s, y*s) for x, y in pts]; d.line(q, fill=c, width=int(w), joint="curve")
@@ -289,6 +289,20 @@ def face(name, eyes="oval", mouth="smile", brow=None, hair=None, look=0):
     if hair == "goatee": m, k = .66, .72
     def bowl(w, h, top, fill, w0=.034):                           # flat top, round bottom, thick outline
         p = [(cx-w, top), (cx+w, top)]+arc(cx, top+h*.22, w, h*.78, 0, 180); poly(p, fill); stroke(p+[p[0]], w0*s)
+    if lash:
+        for g in (-1, 1):
+            x = .5+g*.125+look
+            for a, l in ((22, .062), (52, .056)): r0 = np.radians(a); stroke([(x+g*.045*np.cos(r0), ey-.095*np.sin(r0)), (x+g*(.045+l)*np.cos(r0), ey-(.095+l*.6)*np.sin(r0))], .017*s)
+    if nose: d.ellipse([(cx-.045)*s, .40*s, (cx+.045)*s, .475*s], fill=(226, 92, 78, 255))
+    if tears:
+        for g in (-1, 1): x = .5+g*.150+look; d.rounded_rectangle([(x-.026)*s, (ey+.10)*s, (x+.026)*s, .93*s], int(.026*s), fill=(122, 190, 232, 235)); d.ellipse([(x-.038)*s, .86*s, (x+.038)*s, .95*s], fill=(150, 208, 242, 245))
+    if mouth == "grin":                                           # far too many teeth
+        p = [(cx-.25, .50), (cx+.25, .50)]+arc(cx, .50, .25, .30, 0, 180); poly(p, WHT); stroke(p+[p[0]], .03*s)
+        for i in range(-3, 4): h = .30*np.sqrt(max(0, 1-(i*.07/.25)**2)); stroke([(cx+i*.07, .50), (cx+i*.07, .50+h)], .010*s)
+        stroke(arc(cx, .46, .25, .16, 8, 172), .010*s)
+    if mouth == "scream": poly(arc(cx, .69, .15, .225, 0, 360), RED); stroke(arc(cx, .69, .15, .225, 0, 360), .034*s); poly(arc(cx, .84, .085, .055, 0, 360), (250, 140, 126, 255))
+    if mouth == "sad": stroke(arc(cx, .70, .12, .13, 195, 345), .040*s)
+    if mouth == "wavy": stroke([(cx-.14+.28*i/24, .60+.022*np.sin(i*.9)) for i in range(25)], .036*s)
     if mouth == "smile": stroke(arc(cx, .515, .135, .205, 2, 178), .042*s)
     if mouth == "flat": stroke([(cx-.115*k, m), (cx+.115*k, m)], .042*s*(.8 if k < 1 else 1))
     if mouth == "uneasy": stroke([(cx-.115, m+.022), (cx-.09, m), (cx+.09, m), (cx+.115, m+.022)], .036*s)
@@ -307,6 +321,11 @@ FACES = {"smile": {}, "frown": dict(mouth="uneasy", brow="sad"), "flat": dict(mo
  "k_flat": dict(mouth="uneasy", brow="sad"), "k_worry": dict(mouth="grit", brow="sad"), "k_shock": dict(eyes="white", mouth="fear"), "k_ring": dict(eyes="white", mouth="flat"),
  "k_look": dict(mouth="uneasy", brow="sad", look=.06), "k_wide": {}, "k_laugh": dict(mouth="laugh"), "k_blink": dict(eyes="shut", mouth="uneasy"),
  "b_flat": dict(mouth="flat", brow="mad", hair="goatee"), "b_small": dict(mouth="small", brow="mad", hair="goatee"), "b_talk": dict(mouth="half", brow="mad", hair="goatee"), "b_open": dict(mouth="open", brow="mad", hair="goatee"), "b_blink": dict(eyes="shut", mouth="flat", hair="goatee")}
+for q, kw in (("s", {}), ("n", dict(nose=1)), ("m", dict(lash=1)), ("r", dict(lash=1, tears=0))):       # s = Sam, n = Sam with a cold, m / r = the two moms
+    FACES.update({q+"_"+k: dict(kw, **v) for k, v in dict(flat=dict(mouth="flat"), smile={}, sad=dict(mouth="sad", brow="sad"), worry=dict(mouth="grit", brow="sad"), shock=dict(eyes="white", mouth="fear"), scream=dict(eyes="white", mouth="scream"),
+        small=dict(mouth="small"), half=dict(mouth="half"), open=dict(mouth="open"), ssmall=dict(mouth="small", brow="sad"), shalf=dict(mouth="half", brow="sad"), happy=dict(eyes="happy"), laugh=dict(eyes="happy", mouth="laugh"), mad=dict(mouth="uneasy", brow="mad"), blink=dict(eyes="shut", mouth="flat"), sleep=dict(eyes="shut", mouth="small"),
+        sneeze=dict(eyes="squint", mouth="scream"), sick=dict(eyes="oval", mouth="wavy", brow="sad"), cry=dict(mouth="shalf" and "fear", brow="sad", tears=1), tears=dict(mouth="smile", tears=1), look=dict(mouth="uneasy", look=.06), evil=dict(mouth="smile", brow="mad")).items()})
+FACES.update(sub_grin=dict(mouth="grin"), sub_smile={}, p_grin=dict(mouth="grin", brow="mad"), p_flat=dict(mouth="flat", brow="mad"), c_grin=dict(mouth="grin"))
 if __name__ == "__main__":
     for f in ("wear", "hair", "faces"): os.makedirs(os.path.join(OUT, f), exist_ok=True)
     for n, k in FACES.items(): face(n, **k)

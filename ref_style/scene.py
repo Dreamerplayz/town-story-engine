@@ -9,12 +9,14 @@ sys.path[:0] = [HERE]
 import cast as WD
 import numpy as np
 WD.rgb = lambda h: np.array([int(h.lstrip('#')[i:i+2], 16)/255 for i in (0, 2, 4)])
-import shots as SH
+import importlib, stage
 A = sys.argv[sys.argv.index("--")+1:]; opt = lambda n, d: A[A.index(n)+1] if n in A else d
+STORY = opt("--story", ""); SH = importlib.import_module(STORY+".shots" if STORY else "shots")
 SHOT = A[0]; RES = [int(v) for v in opt("--res", "1080x1920").split("x")]; SAMPLES = int(opt("--samples", 16)); STEP = int(opt("--step", 1))
-OUT = opt("--out", os.path.join(B, "frames", SHOT)); os.makedirs(OUT, exist_ok=True)
+OUT = opt("--out", os.path.join(B, STORY, "frames", SHOT)); os.makedirs(OUT, exist_ok=True)
 lin = lambda h: tuple(((v+.055)/1.055)**2.4 if v > .04045 else v/12.92 for v in WD.rgb(h))+(1,)
 FOG, SKY = "#B9AD9F", "#A0968F"
+SET = SH.SHOTS[SHOT].get("set", "road"); spec0 = SH.SHOTS[SHOT]; ENV = dict(stage.SETS[SET][1], **SH.SHOTS[SHOT].get("env", {}))
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col = sc.collection
 sc.render.engine = "BLENDER_EEVEE"; sc.render.resolution_x, sc.render.resolution_y = RES; sc.render.fps = SH.FPS
 ee = sc.eevee; ee.taa_render_samples = SAMPLES
@@ -26,7 +28,7 @@ sc.view_settings.view_transform = "Standard"; sc.render.image_settings.file_form
 # haze: every surface fades to the fog colour with distance from the lens
 def fogged(nt, bsdf):
     o = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"); cd = nt.nodes.new("ShaderNodeCameraData"); mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = 22, 210, 0, 1; mr.interpolation_type = "SMOOTHERSTEP" if False else "LINEAR"
+    mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = ENV["fog"][0], ENV["fog"][1], 0, 1; mr.interpolation_type = "SMOOTHERSTEP" if False else "LINEAR"
     pw = nt.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = .62
     em = nt.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = lin(FOG); mx = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(cd.outputs["View Distance"], mr.inputs[0]); nt.links.new(mr.outputs[0], pw.inputs[0]); nt.links.new(pw.outputs[0], mx.inputs[0]); nt.links.new(bsdf.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
@@ -70,13 +72,14 @@ class Doll:
         obj("hair", mesh("hair%d" % hid, HAIR[av, hid], conv(g["center"])-conv(g["pivot"])), mat("hair_"+outfit, tex=os.path.join(B, "hair", outfit+".png")), s.p["Head"], c.get("lift", (0, 0, 0)))
     def face(s, f):
         s.p["Head"].material_slots[0].link = "OBJECT"; s.p["Head"].material_slots[0].material = mat("face_%s_%s" % (s.skin, f), color=s.skin, decal=os.path.join(B, "faces", f+".png"), interp="Cubic")
-    def pose(s, x, y, yaw=0, z_off=0, phase=0, amt=1.0, legs=42, arms=30, **k):
+    def pose(s, x, y, yaw=0, z=0, phase=0, amt=1.0, legs=42, arms=30, **k):
         """Stiff classic walk: straight limbs, wide even leg scissor, arms opposite, almost no body motion, no spring."""
         R = math.radians; sw = math.sin(phase); sw = math.copysign(abs(sw)**.86, sw); lg, ar = legs*amt*sw, arms*amt*sw
         drop = 2*(1-math.cos(R(lg)))*.82
-        s.root.location = (x, y, z_off); s.root.rotation_euler = (0, 0, R(yaw))
+        s.root.location = (x, y, z); s.root.rotation_euler = (R(k.get("pitch", 0)), R(k.get("roll", 0)), R(yaw)); s.root.scale = (s.size*k.get("sc", 1),)*3
         t = s.p["Torso"]; t.location = (0, 0, 3-drop); t.rotation_euler = (R(k.get("lean", 0)-1.5*amt), 0, R(k.get("twist", 0)+3*amt*sw))
-        s.p["Left Leg"].rotation_euler = (R(lg), 0, 0); s.p["Right Leg"].rotation_euler = (R(-lg), 0, 0)
+        ll, rl = k.get("ll", 0), k.get("rl", 0)
+        s.p["Left Leg"].rotation_euler = (R(lg+ll), 0, 0); s.p["Right Leg"].rotation_euler = (R(-lg+rl), 0, 0)
         la, ra = k.get("larm", (0, 0)), k.get("rarm", (0, 0)); ka = k.get("armk", 1)
         s.p["Left Arm"].rotation_euler = (R(-ar*ka*k.get("lk", 1)+la[0]), R(3+la[1]), 0); s.p["Right Arm"].rotation_euler = (R(ar*ka*k.get("rk", 1)+ra[0]), R(-3-ra[1]), 0)
         s.p["Head"].rotation_euler = (R(k.get("nod", 0)), R(k.get("tilt", 0)), R(k.get("turn", 0)-3*amt*sw))
@@ -90,10 +93,12 @@ def dusty(name, c, s=.05):
     m = mat(name, color=c, rough=1); nt = m.node_tree; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); tc = nt.nodes.new("ShaderNodeNewGeometry"); n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = s; n.inputs["Detail"].default_value = 6
     r = nt.nodes.new("ShaderNodeValToRGB"); a = WD.rgb(c); hx = lambda v: "#%02x%02x%02x" % tuple(int(min(1, q)*255) for q in v); r.color_ramp.elements[0].position = .3; r.color_ramp.elements[1].position = .7; r.color_ramp.elements[0].color = lin(hx(a*.93)); r.color_ramp.elements[1].color = lin(hx(a*1.05))
     nt.links.new(tc.outputs["Position"], n.inputs["Vector"]); nt.links.new(n.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs["Base Color"]); return m
-Y0, Y1 = -900, 900
-quad("dirt", -900, 900, Y0, Y1, 0, dusty("dirt", "#A08F74")); quad("road", -17, 17, Y0, Y1, .02, dusty("road", "#8F836F", .12))
-quad("line", 3.9, 4.5, Y0, Y1, .03, mat("line", "#4A3829", rough=1))
-for s in (-1, 1): quad("kerb%d" % s, s*17-.3, s*17+.3, Y0, Y1, .04, mat("kerb", "#C3B595", rough=1))
+if ENV["fog"][0] < 30 and SET != "porch":
+    Y0, Y1 = -900, 900
+    quad("dirt", -900, 900, Y0, Y1, 0, dusty("dirt", "#A08F74")); quad("road", -17, 17, Y0, Y1, .02, dusty("road", "#8F836F", .12))
+    quad("line", 3.9, 4.5, Y0, Y1, .03, mat("line", "#4A3829", rough=1))
+    for s in (-1, 1): quad("kerb%d" % s, s*17-.3, s*17+.3, Y0, Y1, .04, mat("kerb", "#C3B595", rough=1))
+elif SET == "porch": quad("dirt", -900, 900, -900, 900, 0, dusty("grass", "#8A8A5C"))
 def tree(x, y, h, seed):
     r = random.Random(seed); V, F = [], []
     def limb(p, d, l, w, k):
@@ -106,22 +111,71 @@ def tree(x, y, h, seed):
     limb(Vector((x, y, -.3)), Vector((r.uniform(-.1, .1), 0, 1)).normalized(), h*.34, h*.05, 4)
     me = bpy.data.meshes.new("tree"); me.from_pydata(V, [], F); me.materials.append(mat("bark", "#574638", rough=1)); col.objects.link(bpy.data.objects.new("tree", me))
 rt = random.Random(4)
-for i in range(26): sd = rt.choice((-1, 1)); tree(sd*rt.uniform(24, 70), -190+i*16, rt.uniform(13, 24), i)
-hill = mat("hill", "#8E7E66", rough=1)
-for i in range(16):
+if ENV["fog"][0] < 60:
+  for i in range(26): sd = rt.choice((-1, 1)); tree(sd*rt.uniform(24, 70), -190+i*16, rt.uniform(13, 24), i)
+if ENV["fog"][0] < 60:
+ hill = mat("hill", "#8E7E66", rough=1)
+ for i in range(16):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1, location=(rt.choice((-1, 1))*rt.uniform(90, 200), rt.uniform(-250, 250), -6)); o = bpy.context.object; o.scale = (rt.uniform(40, 80), rt.uniform(40, 80), rt.uniform(12, 24)); o.data.materials.append(hill)
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes["Background"]
 g = nt.nodes.new("ShaderNodeTexCoord"); sx = nt.nodes.new("ShaderNodeSeparateXYZ"); r = nt.nodes.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color = lin(FOG); r.color_ramp.elements[0].position = .02; r.color_ramp.elements[1].color = lin(SKY); r.color_ramp.elements[1].position = .45
-nt.links.new(g.outputs["Generated"], sx.inputs[0]); nt.links.new(sx.outputs[2], r.inputs[0]); lp = nt.nodes.new("ShaderNodeLightPath"); bg2 = nt.nodes.new("ShaderNodeBackground"); bg2.inputs[0].default_value = lin("#B8B2B4"); bg2.inputs[1].default_value = .62
+nt.links.new(g.outputs["Generated"], sx.inputs[0]); nt.links.new(sx.outputs[2], r.inputs[0]); lp = nt.nodes.new("ShaderNodeLightPath"); bg2 = nt.nodes.new("ShaderNodeBackground"); bg2.inputs[0].default_value = lin(ENV["amb"]); bg2.inputs[1].default_value = ENV["ambp"]
 mx = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(r.outputs[0], bg.inputs[0]); nt.links.new(lp.outputs[0], mx.inputs[0]); nt.links.new(bg2.outputs[0], mx.inputs[1]); nt.links.new(bg.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], nt.nodes["World Output"].inputs[0])
-L = bpy.data.lights.new("sun", "SUN"); L.energy = 3.3; L.angle = math.radians(2.2); L.color = (1, .91, .78); so = bpy.data.objects.new("sun", L); col.objects.link(so)
-so.rotation_euler = Vector(SH.SHOTS.get(SHOT, {}).get("sun", (-.62, -.42, -.66))).to_track_quat("-Z", "Y").to_euler()
+L = bpy.data.lights.new("sun", "SUN"); L.energy = ENV["power"]; L.angle = math.radians(2.2); L.color = ENV["suncol"]; so = bpy.data.objects.new("sun", L); col.objects.link(so)
+so.rotation_euler = Vector(SH.SHOTS[SHOT].get("sun", ENV["sun"])).to_track_quat("-Z", "Y").to_euler()
+for p, colr, e in ENV["lamps"]:
+    l = bpy.data.lights.new("lamp", "POINT"); l.energy = e; l.color = lin(colr)[:3]; l.shadow_soft_size = .6; lo = bpy.data.objects.new("lamp", l); lo.location = p; col.objects.link(lo)
+# ------------------------------------------------------------ places and props from stage.py, merged into one mesh per prop
+def glow(h):
+    n = "glow"+h
+    if n in bpy.data.materials: return bpy.data.materials[n]
+    m = bpy.data.materials.new(n); m.use_nodes = True; e = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED"); e.inputs["Base Color"].default_value = (0, 0, 0, 1); e.inputs["Emission Color"].default_value = lin(h); e.inputs["Emission Strength"].default_value = 1.15; return m
+def pic(t):
+    n = "pic_"+t
+    if n in bpy.data.materials: return bpy.data.materials[n]
+    m = mat(n, tex=os.path.join(B, "tex", t), rough=.95); nt = m.node_tree; tx = nt.nodes["TEX"]; e = next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED"); nt.links.new(tx.outputs[1], e.inputs["Alpha"]) if tx.image.depth == 32 else None
+    if tx.image.depth == 32: m.surface_render_method = "DITHERED"
+    return m
+from mathutils import Euler
+def build(name, prims, parent=None, walls=False):
+    import bmesh
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); mats, idx = [], {}
+    for p in prims:
+        k = p[0]; colr = p[2] if k == "tq" else p[4] if k == "c" else p[3]
+        m = pic(colr) if k == "t" else glow(colr[1:]) if colr[0] == "*" else mat("c"+colr, color=colr if len(colr) == 7 else "#"+"".join(q*2 for q in colr[1:]), rough=.8)
+        if m.name not in idx: idx[m.name] = len(mats); mats.append(m)
+        f0 = len(bm.faces); tmp = bmesh.new()
+        if k == "b": bmesh.ops.create_cube(tmp, size=1); bmesh.ops.scale(tmp, vec=p[2], verts=tmp.verts); w = min(.07, min(p[2])*.25); (bmesh.ops.bevel(tmp, geom=tmp.edges[:], offset=w, segments=1, affect="EDGES") if w > .02 and max(p[2]) < 30 else None); M = Matrix.Translation(p[1]) @ Euler([math.radians(a) for a in p[4]]).to_matrix().to_4x4()
+        elif k == "c": bmesh.ops.create_cone(tmp, cap_ends=True, segments=28, radius1=p[2], radius2=p[2] if p[6] is None else p[6], depth=p[3]); M = Matrix.Translation(p[1]) @ {"z": Matrix(), "x": Matrix.Rotation(math.pi/2, 4, "Y"), "y": Matrix.Rotation(-math.pi/2, 4, "X")}[p[5]]
+        elif k == "s": bmesh.ops.create_uvsphere(tmp, u_segments=16, v_segments=10, radius=p[2]); bmesh.ops.scale(tmp, vec=p[4], verts=tmp.verts); M = Matrix.Translation(p[1])
+        else:
+            w, h = p[2]; vs = [tmp.verts.new(q) for q in ((w/2, 0, -h/2), (-w/2, 0, -h/2), (-w/2, 0, h/2), (w/2, 0, h/2))]; tmp.faces.new(vs); M = Matrix.Translation(p[1]) @ Euler([math.radians(a) for a in p[4]]).to_matrix().to_4x4()
+        vm = {v: bm.verts.new(M @ v.co) for v in tmp.verts}
+        for f in tmp.faces:
+            g = bm.faces.new([vm[v] for v in f.verts]); g.material_index = idx[m.name]; g.smooth = k in "s" or (k == "c" and len(f.verts) == 4)
+            if k == "t":
+                for l, q in zip(g.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = q
+        tmp.free()
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for m in mats: me.materials.append(m)
+    o = bpy.data.objects.new(name, me); col.objects.link(o); o.parent = parent; o.rotation_mode = "XYZ"; return o
+def side(p): return p[0] == "b" and p[2][2] > 5 and p[2][0] <= .5 and p[2][1] > 8                 # side walls let the light through
+_pr = stage.SETS[SET][0]()
+if spec0.get("lift") is not None: _pr = [p[:1]+((p[1][0], p[1][1]-6, p[1][2]-spec0["lift"]),)+p[2:] for p in _pr]     # hang a close-up in front of the room
+if _pr:
+    build("set", [p for p in _pr if not side(p)]); w = [p for p in _pr if side(p)]
+    if w: build("sides", w).visible_shadow = False
 cd = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", cd); col.objects.link(cam); sc.camera = cam; cd.sensor_fit = "VERTICAL"; cd.sensor_height = 24; cd.clip_end = 3000; cd.clip_start = .1
 def look(p, t, fov, roll=0):
     p, t = Vector(p), Vector(t); cam.location = p; cam.rotation_euler = ((t-p).to_track_quat("-Z", "Y").to_matrix() @ Matrix.Rotation(math.radians(roll), 3, "Z")).to_euler(); cd.angle = math.radians(fov)
 
 spec = SH.SHOTS[SHOT]; n = spec["frames"]; dolls = {}
 for k, d in spec["dolls"].items(): dolls[k] = Doll(**d)
+props = {}
+for k, q in spec.get("props", {}).items():
+    kind, on = (q if isinstance(q, tuple) else (q, None)); o = props[k] = build(k, stage.PROPS[kind](), None)
+    if on: o.parent = dolls[on[0]].root if on[1] == "root" else dolls[on[0]].p[on[1]]
+    if kind in ("flash", "spray", "splash", "water", "music", "star"): o.visible_shadow = False
 a, b = (int(v) for v in opt("--only", "0-%d" % (n-1)).split("-"))
 from bpy_extras.object_utils import world_to_camera_view as w2c
 def apply(sc_, dg=None):
@@ -132,7 +186,10 @@ def apply(sc_, dg=None):
         lat = abs(v.x*fw.y-v.y*fw.x)                       # keep it if in view or close enough to throw a shadow into view
         d.show(not q.pop("hide", False) and z > -1.5 and lat < z*math.tan(ha)*RES[0]/RES[1]+9 and v.length > 2.2)
         if fc: d.face(fc)
+        if not q.get("amt", 1): u = f/SH.FPS+hash(k) % 7 if False else f/SH.FPS+sum(map(ord, k)) % 7; q["nod"] = q.get("nod", 0)+1.2*math.sin(u*2.6); q["twist"] = q.get("twist", 0)+.8*math.sin(u*1.7)
         d.pose(**q)
+    for k, o in props.items():
+        q = st.get("props", {}).get(k, {}); o.hide_render = q.get("hide", False); o.location = q.get("at", (0, 0, 0)); o.rotation_euler = [math.radians(v) for v in q.get("rot", (0, 0, 0))]; z = q.get("sc", 1); o.scale = z if isinstance(z, tuple) else (z,)*3
 sc.render.use_persistent_data = True; sc.frame_start, sc.frame_end, sc.frame_step = a, b, STEP; sc.render.use_overwrite = "--force" in A
 sc.frame_set(a); apply(sc); bpy.app.handlers.frame_change_pre.append(apply)
 sc.render.filepath = os.path.join(OUT, "####"); bpy.ops.render.render(animation=True)

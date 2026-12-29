@@ -24,12 +24,20 @@ CAST = {
  "beanie":  dict(hair=("zoe", 82563746282309, "#EDE9E4"), top=dict(k="stripes", c="#3A3A3E", c2="#B9B2A4", n=3.4, seed=17), bot=dict(k="jeans", c="#2C3448", shoe="#E8E4DC")),
 }
 
+# "The Substitute"
+CAST.update({
+ "mom":     dict(CAST["red"], hair=("mom", 14770789212, "#5A3222")),
+ "real":    dict(CAST["isle"], hair=("nora", 10154313766, "#EBCF3A")),          # Sam's yellow hair: the clue
+ "head":    dict(CAST["suit2"], hair=("principal", 15280099803, "#6E6A66")),
+ "driver":  dict(hair=("ben", 119537025570923, "#2B211D"), top=dict(k="jacket", c="#34506E", open=.1, inner="#E9E4DA", seed=31), bot=dict(k="slacks", c="#23262C", shoe="#15120f")),
+})
 # Real Roblox catalogue clothing (ids). Anything not listed keeps its painted garment.
 _REAL = {
  "brother": dict(pants=732302358), "hoodie": dict(shirt=7375563093, pants=124921791), "plaid": dict(shirt=9069617976, pants=124921791),
  "convict": dict(pants=11887310541), "suit": dict(shirt=10268730314, pants=5330985959), "suit2": dict(shirt=132833751, pants=5330985959),
  "green": dict(pants=11887310541), "red": dict(under="#E6E1D8", shirt=515102972, pants=9328549614), "olive": dict(shirt=2072082108, pants=732302358),
  "checker": dict(pants=7127503344), "denim": dict(pants=5910814765), "isle": dict(shirt=11379755463, pants=11887310541),
+ "mom": dict(under="#E6E1D8", shirt=515102972, pants=9328549614), "real": dict(shirt=11379755463, pants=9328549614), "head": dict(shirt=132833751, pants=5330985959),
  "trench": dict(pants=5330985959), "beanie": dict(shirt=13336456544, pants=7127503344),
 }
 for _n, _r in _REAL.items(): CAST[_n].update(_r)
