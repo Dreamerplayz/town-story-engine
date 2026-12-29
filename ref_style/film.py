@@ -6,6 +6,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); STORY = sys.argv[1]; B = "build/"+STORY; X = importlib.import_module(STORY+".shots"); FX = importlib.import_module(STORY+".sounds")
 T = json.load(open(B+"/timings.json")); FPS, W, H = 24, 1080, 1920; N = round(T["duration"]*FPS)
 font = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 70)
+if os.path.exists(B+"/voice_ends.json"):               # a newer voice take on the same timing: squeeze each line's captions to where it really ends
+    for l, e in zip(T["lines"], json.load(open(B+"/voice_ends.json"))): q = (e-l["start"])/(l["end"]-l["start"]); l["words"] = [[w, l["start"]+(a-l["start"])*q, l["start"]+(b-l["start"])*q] for w, a, b in l["words"]]
+SONG = next(iter(sorted(glob.glob("../assets/music/"+STORY+".*"))), None)     # the user's own song; without one the video has voice + sounds only (FX.MUSIC None)
 words = [(w.strip(".,!?\"").replace("...", ""), a, b, any(c in l["text"] for c in '"') and i in FX.SPOKEN.get(k, ())) for k, l in enumerate(T["lines"]) for i, (w, a, b) in enumerate(l["words"])]
 def cap(w, said):
     im = Image.new("RGBA", (W, 160), (0, 0, 0, 0)); sh = im.copy(); ImageDraw.Draw(sh).text((W/2+3, 84), w, font=font, anchor="mm", fill=(0, 0, 0, 220), stroke_width=6, stroke_fill=(0, 0, 0, 220)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3.2)))
@@ -26,7 +29,11 @@ def sound():
             continue
         x = made[name] if name in made else load(sorted(glob.glob(L+name+"*.wav"))[rs.randint(len(glob.glob(L+name+"*.wav")))]); put(x[:int(SR*2.5)], at, vr*g*2.2)
     mus = np.zeros(n); t = np.arange(n)/SR
-    for a, b, mood in FX.MUSIC:                       # soft bed: plucked notes over a low pad, changes with the story
+    if SONG:
+        s = load(SONG); s = s/np.sqrt(np.mean(s**2)); f = SR//2; s = s[:max(len(s), 1)]
+        if len(s) < n: s[-f:] *= np.linspace(1, 0, f); s = np.tile(s, n//len(s)+1)
+        k = SR//10; e = np.sqrt(np.convolve(np.add.reduceat(vo**2, np.arange(0, n, k))/k, np.ones(5)/5, "same")); duck = 1-.45*np.clip(np.interp(np.arange(n), np.arange(len(e))*k, e)/vr, 0, 1); mus = s[:n]*vr*.22*duck
+    for a, b, mood in (FX.MUSIC or []) if not SONG else []:                       # soft bed: plucked notes over a low pad, changes with the story
         i0, i1 = int(X.st(a)*SR), int((X.st(b) if b < len(T["lines"]) else N/FPS)*SR); m = np.zeros(i1-i0); tt = t[i0:i1]
         root, scale, gap = dict(playful=(130.8, [1, 1.26, 1.5, 2, 1.5, 1.26, 1.68, 1.5], .27), warm=(116.5, [1, 1.26, 1.5, 1.89, 2, 1.5], .41), sad=(110, [1, 1.19, 1.5, 1.78, 1.5, 1.19], .60), creepy=(98, [2, 2.38, 3, 2.83, 2.38], .80))[mood]
         for f, a_ in ((root/2, 1), (root, .5), (root*(1.19 if mood in ("sad", "creepy") else 1.26), .26), (root*1.5, .3)): m += a_*np.sin(2*np.pi*f*tt+.6*np.sin(2*np.pi*.17*tt+f))*(.5 if mood == "playful" else 1)
