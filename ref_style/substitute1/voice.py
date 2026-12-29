@@ -3,7 +3,10 @@ import json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(H)); sys.path.insert(0, R+"/audio_tools")
 import numpy as np, perform as P, soundfile as sf
 B = R+"/ref_style/build/"+os.path.basename(H); os.makedirs(B, exist_ok=True)
-L = P.read(H+"/perform.txt"); M = P.perform(L, B+"/vo.wav", "kokoro", "am_adam", 1.2); x, sr = sf.read(B+"/vo.wav")
+L = P.read(H+"/perform.txt"); KEEP = "--keep-timing" in sys.argv     # new voice take, same timing: the drawn pictures and timings.json stay as they are
+if KEEP:
+    P.perform(L, B+"/vo_new.wav", "kokoro", "am_adam", 1.2, [(l["start"], l["end"], l["text"]) for l in json.load(open(B+"/timings.json"))["lines"]]); sys.exit()
+M = P.perform(L, B+"/vo.wav", "kokoro", "am_adam", 1.2); x, sr = sf.read(B+"/vo.wav")
 from scipy.signal import resample_poly
 from pocketsphinx import Decoder
 x16 = (np.clip(resample_poly(x, 1, 3), -1, 1)*32000).astype(np.int16)
