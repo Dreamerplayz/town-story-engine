@@ -34,7 +34,7 @@ def sound():
     for a, b in FX.SILENCE: i0, i1 = int((X.st(a[0])+a[1])*SR), int((X.st(b[0])+b[1])*SR); mus[i0:i1] = 0
     x = vo+fx+mus; x[-int(.2*SR):] *= np.linspace(1, 0, int(.2*SR)); x = np.tanh(x*.9)/.9; x *= .97/np.abs(x).max(); p = B+"/mix.wav"; w = wave.open(p, "w"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32000).astype(np.int16).tobytes()); w.close(); return p
 def main():
-    au = sound(); out = "%s/%s.mp4" % (B, STORY); src = sys.argv[2] if len(sys.argv) > 2 else "frames"; caps = {}; miss = 0
+    au = sound(); src = sys.argv[2] if len(sys.argv) > 2 else "frames"; out = "%s/%s%s.mp4" % (B, STORY, "" if src == "frames" else "_"+src); caps = {}; miss = 0
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-", "-i", au, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out], stdin=subprocess.PIPE)
     yy, xx = np.mgrid[0:H, 0:W]; vig = (1-.42*np.clip(((xx/W-.5)**2*1.5+(yy/H-.5)**2*1.1)*2.1, 0, 1)**1.3)[..., None]
     for n in X.ORDER:
