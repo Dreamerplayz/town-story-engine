@@ -1,6 +1,7 @@
 """python3 film.py <story>: finished pictures + voice + captions + sounds -> build/<story>/<story>.mp4   (missing shots show black)"""
 import glob, importlib, json, os, re, subprocess, sys, wave
 import numpy as np
+import tune
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); STORY = sys.argv[1]; B = "build/"+STORY; X = importlib.import_module(STORY+".shots"); FX = importlib.import_module(STORY+".sounds")
 T = json.load(open(B+"/timings.json")); FPS, W, H = 24, 1080, 1920; N = round(T["duration"]*FPS)
@@ -30,6 +31,7 @@ def sound():
         root, scale, gap = dict(playful=(130.8, [1, 1.26, 1.5, 2, 1.5, 1.26, 1.68, 1.5], .27), warm=(116.5, [1, 1.26, 1.5, 1.89, 2, 1.5], .41), sad=(110, [1, 1.19, 1.5, 1.78, 1.5, 1.19], .60), creepy=(98, [2, 2.38, 3, 2.83, 2.38], .80))[mood]
         for f, a_ in ((root/2, 1), (root, .5), (root*(1.19 if mood in ("sad", "creepy") else 1.26), .26), (root*1.5, .3)): m += a_*np.sin(2*np.pi*f*tt+.6*np.sin(2*np.pi*.17*tt+f))*(.5 if mood == "playful" else 1)
         for k in range(int((i1-i0)/SR/gap)): j = int(k*gap*SR); tk = np.arange(min(int(.8*SR), len(m)-j))/SR; f = root*2*scale[k % len(scale)]; m[j:j+len(tk)] += 1.7*np.exp(-tk*(7 if mood == "playful" else 3.4))*(np.sin(2*np.pi*f*tk)+.3*np.sin(4*np.pi*f*tk))
+        if mood == "sad": m = tune.calm((i1-i0)/SR+.01, SR)[:i1-i0]          # our own calm piano
         fd = min(len(m)//3, int(.35*SR)); m[:fd] *= np.linspace(0, 1, fd); m[-fd:] *= np.linspace(1, 0, fd); mus[i0:i1] += m/np.sqrt(np.mean(m**2))*vr*dict(playful=.13, warm=.13, sad=.15, creepy=.18)[mood]
     for a, b in FX.SILENCE: i0, i1 = int((X.st(a[0])+a[1])*SR), int((X.st(b[0])+b[1])*SR); mus[i0:i1] = 0
     x = vo+fx+mus; x[-int(.2*SR):] *= np.linspace(1, 0, int(.2*SR)); x = np.tanh(x*.9)/.9; x *= .97/np.abs(x).max(); p = B+"/mix.wav"; w = wave.open(p, "w"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32000).astype(np.int16).tobytes()); w.close(); return p
