@@ -1,5 +1,5 @@
--- Plays the scene once at normal speed (so everything loads). R then plays it for recording: 3 times slower, no captions, no mouse arrow.
--- Claude speeds the recording up again, so a slow computer still gives a smooth video.
+-- 1. Warm-up: the whole scene, quickly, so everything loads. 2. "Start recording now!" 10 to 1. 3. The scene 3 times slower, no captions, no mouse arrow.
+-- It all runs by itself. R goes back to step 2. Claude speeds the recording up again, so a slow computer still gives a smooth video.
 local RS, Run, Input, Gui = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("StarterGui")
 local Scene = require(RS:WaitForChild("Scene"))
 pcall(function() Gui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
@@ -56,16 +56,17 @@ local Lighting = game:GetService("Lighting")
 local dof, mood = Instance.new("DepthOfFieldEffect"), Instance.new("ColorCorrectionEffect")
 for k, v in Scene.LIGHT or {} do Lighting[k] = v end
 dof.Enabled, dof.FarIntensity, dof.NearIntensity, dof.Parent, mood.Parent = false, .14, .06, Lighting, Lighting
-local cam, start = workspace.CurrentCamera, os.clock() + 5
-local SLOW, slow = 3, false
-Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then start, slow = os.clock() + 5, true end end)
+local cam, start = workspace.CurrentCamera, os.clock()
+local SLOW, FAST, slow = 3, 3, false
+local function record() start, slow = os.clock() + 10, true end
+Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then record() end end)
 Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	local t = os.clock() - start
-	local count = t < 0 and tostring(math.ceil(-t))
-	if slow and t > 0 then t /= SLOW end
-	local over = t > Scene.LENGTH + (slow and .4 or 1)
-	big.Text = count and (slow and "Slow motion: " .. count or count) or (over and (slow and "Done! Stop recording" or "Press R to record") or "")
-	Input.MouseIconEnabled = not slow or over
+	if not slow and t * FAST > Scene.LENGTH then record(); t = -10 end
+	if t > 0 then t = slow and t / SLOW or t * FAST end
+	local over = slow and t > Scene.LENGTH + .4
+	big.Text = t < 0 and "Start recording now! " .. math.ceil(-t) or not slow and "Warming up, wait..." or over and "Done! Stop recording" or ""
+	Input.MouseIconEnabled = not slow or t < 0 or over
 	t = math.clamp(t, 0, Scene.LENGTH - .001)
 	local cf, fov, focus, tint = Scene.update(t)
 	cam.CameraType, cam.FieldOfView, cam.CFrame = Enum.CameraType.Scriptable, fov or Scene.FOV, cf
@@ -74,7 +75,7 @@ Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	local h = frame.AbsoluteSize.Y
 	big.TextSize = h * .06
 	line.Thickness, underLine.Thickness, bigLine.Thickness = h * .0055, h * .0055, h * .005
-	caption.Text = big.Text == "" and not slow and Scene.caption(t) or ""
+	caption.Text = ""      -- drawn on afterwards
 	under.Text = caption.Text
 	local size = h * .047
 	caption.TextSize = size
