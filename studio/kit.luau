@@ -84,7 +84,12 @@ local function actor(model, parent)
 end
 local ZERO = { 0, 0, 0 }
 local function rot(r) return ANG(rad(r[1]), rad(r[2]), rad(r[3])) end
-local function setFace(a, name) if a.shown ~= name then a.shown = name; a.face.Texture = "rbxassetid://" .. string.format("%d", S.FACES[name]) end end
+local function setFace(a, name)
+	if a.shown == name then return end
+	a.shown, a.face.Name = name, "face_" .. name
+	if S.PICTURES and S.PICTURES[name] then a.face.TextureContent = S.PICTURES[name]; return end      -- our own drawn faces (faces/draw.py)
+	a.face.Texture = "rbxassetid://" .. string.format("%d", S.FACES[name] or S.FACES[S.OLD and (S.OLD[name] or S.OLD[name:match("^%a+")]) or "flat"] or S.FACES.flat)
+end
 -- p: at (on the floor), yaw, up, and bends in degrees {forward, twist, out}
 local function pose(a, p)
 	a.rootPart.CFrame = CF(p.at) * CF(0, 3 + (p.up or 0), 0) * ANG(0, rad(p.yaw or 0), 0)
@@ -98,7 +103,7 @@ local function pose(a, p)
 		rl = CF(.5, -1, 0) * rot(p.rl or ZERO) * CF(0, -1, 0),
 	}
 	for k, j in a.joints do j.C0 = want[k] * j.C1 end
-	setFace(a, p.face or "flat")
+	setFace(a, p.face or (S.NEWFACES and "ok_flat") or "flat")
 	a.body = a.rootPart.CFrame * want.root
 	return a.body
 end

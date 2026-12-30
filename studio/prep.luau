@@ -10,6 +10,9 @@ local LIST = {
 	{ "piggy", 92080015426979, "h70", 0, 1.1 }, { "coin", 1564608051, "h14", 0, 1.1 }, { "popcorn", 1369486824, "h1.7", 0, 1 }, { "bulb", 16336184568, "h16", 0, 1 }, { "desk", 17113476226, "h2.6", 0, 1.2 },
 	-- the modern town
 	{ "flats", 18828737131, "h30", 0, 1.1 }, { "glass", 277678404, "h44", 0, 1.1 }, { "tower", 3362157216, "h50", 0, 1.1 }, { "cafe", 76052540950155, "h14", 0, 1.1 }, { "red", 10368934263, "h32", 0, 1.1 }, { "streetlamp", 17230614412, "h13", 0, 1.1 },
+	-- the copy town: a house and a playground
+	{ "bed", 3575663179, "h4.2", 0, 1.1 }, { "wardrobe", 1952004781, "h9", 0, 1.1 }, { "table", 335623488, "h3.7", 0, 1.2 }, { "chair", 400628268, "h4.8", 0, 1.2 }, { "stove", 11516204732, "h4.6", 0, 1.1 }, { "fridge", 16953722369, "h7.6", 0, 1.1 }, { "bedlamp", 120914956799165, "h4.8", 0, 1.1 },
+	{ "swing", 31021322, "h11", 0, 1.1 }, { "bench", 9717664338, "h3.4", 0, 1.1 }, { "belltower", 78395307593683, "h46", 0, 1.1 }, { "bookshelf", 5960429043, "h8", 0, 1.1 }, { "spaghetti", 130324987, "h.9", 0, 1.1 },
 }
 -- repaint: from this colour, to that one (bright red roofs, cream and teal walls)
 local PAINT = {
@@ -25,7 +28,9 @@ local FIX = {
 local SKIP = { "LuaSourceContainer", "Camera", "ValueBase", "RemoteEvent", "RemoteFunction", "BindableEvent", "Sound", "JointInstance", "Smoke", "Fire", "Light", "ParticleEmitter", "ClickDetector", "ProximityPrompt", "Constraint", "BodyMover", "TouchTransmitter", "Humanoid", "Folder", "ProceduralModel" }
 for _, l in LIST do
 	local name, id, k, turn, boost = table.unpack(l)
-	local tops = roblox.deserializeModel(fs.readFile(process.args[1] .. "/" .. string.format("%d", id) .. ".bin"))
+	local file = process.args[1] .. "/" .. string.format("%d", id) .. ".bin"
+	if not fs.isFile(file) then continue end
+	local tops = roblox.deserializeModel(fs.readFile(file))
 	local m, parts, gone = roblox.Instance.new("Model"), {}, 0
 	m.Name = name
 	for _, top in tops do

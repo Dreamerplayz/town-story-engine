@@ -6,6 +6,7 @@ for _, n in { "Scene.luau", "Actors.server.luau", "Player.client.luau" } do src[
 local g = roblox.Instance.new("DataModel")
 local function add(class, name, source, parent) local s = roblox.Instance.new(class); s.Name = name; s.Source = source; s.Parent = parent end
 add("ModuleScript", "Scene", src["Scene.luau"], g:GetService("ReplicatedStorage"))
+if src["Scene.luau"]:find("S.NEWFACES = true", 1, true) then add("ModuleScript", "Faces", fs.readFile("faces/Faces.luau"), g:GetService("ReplicatedStorage")) end
 add("Script", "Actors", src["Actors.server.luau"], g:GetService("ServerScriptService"))
 local box, store = roblox.Instance.new("Folder"), {}
 box.Name = "Models"; box.Parent = g:GetService("ReplicatedStorage")
@@ -52,7 +53,7 @@ local function dump(t)
 		if p:IsA("BasePart") and (p.CFrame.Position - cam.Position).Magnitude < 2500 and (p.Transparency < 1 or p.Name == "Writing") then
 			local q = { n = p.Name, cf = nums(p.CFrame), s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.Color.R, p.Color.G, p.Color.B }, a = p.Transparency, k = p.ClassName == "Part" and p.Shape.Name or p.ClassName, gui = {} }
 			local m = p:FindFirstChildWhichIsA("SpecialMesh"); if m then q.k = m.MeshType.Name end
-			local fd = p.Name == "Head" and p:FindFirstChildWhichIsA("Decal"); if fd then q.face = fd.Texture:match("%d+") end
+			local fd = p.Name == "Head" and p:FindFirstChildWhichIsA("Decal"); if fd then q.face = S.NEWFACES and fd.Name:match("^face_(.+)") or fd.Texture:match("%d+") end
 			local gui = p:FindFirstChildWhichIsA("SurfaceGui")
 			if gui and gui.Enabled then for _, f in gui:GetDescendants() do
 				if f.ClassName == "TextLabel" then q.text = f.MaxVisibleGraphemes and f.MaxVisibleGraphemes >= 0 and f.Text:sub(1, f.MaxVisibleGraphemes) or f.Text; q.ink = { f.TextColor3.R, f.TextColor3.G, f.TextColor3.B }
