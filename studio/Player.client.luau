@@ -55,8 +55,8 @@ local Lighting = game:GetService("Lighting")
 local dof, mood = Instance.new("DepthOfFieldEffect"), Instance.new("ColorCorrectionEffect")
 for k, v in Scene.LIGHT or {} do Lighting[k] = v end
 dof.Enabled, dof.FarIntensity, dof.NearIntensity, dof.Parent, mood.Parent = false, .14, .06, Lighting, Lighting
-local cam, start = workspace.CurrentCamera, os.clock() + 3
-Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then start = os.clock() + 3 end end)
+local cam, start = workspace.CurrentCamera, os.clock() + 5
+Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then start = os.clock() + 5 end end)
 Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	local t = os.clock() - start
 	big.Text = t < 0 and tostring(math.ceil(-t)) or (t > Scene.LENGTH + 1 and "Press R to play again" or "")
