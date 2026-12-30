@@ -16,3 +16,4 @@ FILMING_NOTES.md
 assets/cache/*.bin
 # your own songs (never upload other people's music)
 assets/music/
+studio/models/

@@ -1,18 +1,22 @@
--- lune run build.luau <out.rbxl> [preview.json]   puts the scripts in a Roblox place; can also list what each shot shows, for a rough preview
+-- lune run build.luau <scene folder> <out.rbxl> [preview.json]   puts the scripts in a Roblox place; can also list what each shot shows, for a rough preview
 local fs, process, roblox, luau, serde = require("@lune/fs"), require("@lune/process"), require("@lune/roblox"), require("@lune/luau"), require("@lune/serde")
-local out, prev = process.args[1], process.args[2]
+local name, out, prev = process.args[1], process.args[2], process.args[3]
 local src = {}
-for _, n in { "Scene.luau", "Actors.server.luau", "Player.client.luau" } do src[n] = fs.readFile(n); luau.compile(src[n]) end
+for _, n in { "Scene.luau", "Actors.server.luau", "Player.client.luau" } do src[n] = fs.readFile(n == "Scene.luau" and name .. "/" .. n or n); luau.compile(src[n]) end
 local g = roblox.Instance.new("DataModel")
 local function add(class, name, source, parent) local s = roblox.Instance.new(class); s.Name = name; s.Source = source; s.Parent = parent end
 add("ModuleScript", "Scene", src["Scene.luau"], g:GetService("ReplicatedStorage"))
 add("Script", "Actors", src["Actors.server.luau"], g:GetService("ServerScriptService"))
+local box, store = roblox.Instance.new("Folder"), {}
+box.Name = "Models"; box.Parent = g:GetService("ReplicatedStorage")
+for _, f in fs.readDir("models") do local m = roblox.deserializeModel(fs.readFile("models/" .. f))[1]; m.Parent = box; store[m.Name] = m end
 local sp = roblox.Instance.new("StarterPlayerScripts"); sp.Parent = g:GetService("StarterPlayer")
 add("LocalScript", "Film", src["Player.client.luau"], sp)
 g:GetService("Players").CharacterAutoLoads = false
 local L, C3, E = g:GetService("Lighting"), roblox.Color3, roblox.Enum
 L.Technology, L.GlobalShadows, L.Brightness, L.ClockTime, L.GeographicLatitude = E.Technology.Future, true, 3.2, 13.6, 24
 L.Ambient, L.OutdoorAmbient, L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale = C3.fromRGB(92, 104, 150), C3.fromRGB(112, 128, 184), .2, .2
+g:GetService("Workspace").FallenPartsDestroyHeight = -5000
 L.ShadowSoftness, L.ColorShift_Top = .08, C3.fromRGB(255, 240, 214)
 local grade = roblox.Instance.new("ColorCorrectionEffect"); grade.Saturation, grade.Contrast, grade.Brightness, grade.Parent = .22, .14, .02, L
 local bloom = roblox.Instance.new("BloomEffect"); bloom.Intensity, bloom.Size, bloom.Threshold, bloom.Parent = .25, 20, 2.2, L
@@ -28,21 +32,26 @@ function R:NextInteger(a, b) return math.floor(self:NextNumber(a, b + .9999)) en
 local env = { Random = R }
 for k, v in roblox :: any do env[k] = v end
 local S = luau.load(src["Scene.luau"], { debugName = "Scene", environment = env, injectGlobals = true })()
-local stage = S.build(roblox.Instance.new("Folder"), { Mia = S.plainRig("Mia"), Leo = S.plainRig("Leo") })
+local people = {}
+for n in S.CAST do people[n] = S.plainRig(n) end
+local stage = S.build(roblox.Instance.new("Folder"), people, store)
 local function nums(cf) return { cf:GetComponents() } end
 local function dump(t)
 	local cam = S.update(t)
-	for _, a in { S.mia, S.leo } do       -- work out where the joints put each limb
+	local all = { S.kid, S.judge, S.sleeper }
+	for _, a in S.crowd do table.insert(all, a) end
+	for _, a in all do       -- work out where the joints put each limb
 		local todo = {}
 		for _, d in a.model:GetDescendants() do if d.ClassName == "Motor6D" or d.ClassName == "Weld" then table.insert(todo, d) end end
 		local done = { [a.rootPart.Name] = true }
-		for _ = 1, 5 do for _, j in todo do if done[j.Part0.Name] then j.Part1.CFrame = j.Part0.CFrame * j.C0 * j.C1:Inverse(); done[j.Part1.Name] = true end end end
+		for _ = 1, 4 do for _, j in todo do if done[j.Part0.Name] then j.Part1.CFrame = j.Part0.CFrame * j.C0 * j.C1:Inverse(); done[j.Part1.Name] = true end end end
 	end
 	local parts = {}
 	for _, p in stage:GetDescendants() do
-		if p.ClassName == "Part" then
-			local q = { n = p.Name, cf = nums(p.CFrame), s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.Color.R, p.Color.G, p.Color.B }, a = p.Transparency, k = p.Shape.Name, gui = {} }
+		if p:IsA("BasePart") and p.CFrame.Position.Y > -399 and p.Transparency < 1 then
+			local q = { n = p.Name, cf = nums(p.CFrame), s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.Color.R, p.Color.G, p.Color.B }, a = p.Transparency, k = p.ClassName == "Part" and p.Shape.Name or p.ClassName, gui = {} }
 			local m = p:FindFirstChildWhichIsA("SpecialMesh"); if m then q.k = m.MeshType.Name end
+			local fd = p.Name == "Head" and p:FindFirstChildWhichIsA("Decal"); if fd then q.face = fd.Texture:match("%d+") end
 			local gui = p:FindFirstChildWhichIsA("SurfaceGui")
 			if gui then for _, f in gui:GetDescendants() do
 				if f.ClassName == "TextLabel" then q.text = f.Text; q.ink = { f.TextColor3.R, f.TextColor3.G, f.TextColor3.B }
@@ -57,10 +66,9 @@ local function dump(t)
 	return { t = t, cam = nums(cam), cap = (S.caption(t)), parts = parts }
 end
 local frames = {}
-local movie = process.args[3]       -- a folder: also write every moment at 12 pictures a second
+local movie = process.args[4]       -- a folder: also write every moment at 12 pictures a second
 if movie then for i = 0, S.LENGTH * 12 - 1 do fs.writeFile(string.format("%s/%04d.json", movie, i), serde.encode("json", { dump(i / 12) })) end end
-for _, t in { .4, 3.0, 5.6, 7.2, 8.3, 9.7, 11.5, 13.4, 15.6 } do table.insert(frames, dump(t)) end
-for i = 0, 960 do S.update(i / 60.01); S.caption(i / 60) end
-for _, c in S.CHUNKS do print(string.format("%.2f-%.2f %s", c.from, c.to, c.text)) end
+for _, t in S.LOOK do table.insert(frames, dump(t)) end
+for i = 0, S.LENGTH * 20 do S.update(i / 20.01); S.caption(i / 20) end
 fs.writeFile(prev, serde.encode("json", frames))
 print("preview ok")

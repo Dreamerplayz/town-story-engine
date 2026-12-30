@@ -33,9 +33,9 @@ shine.Parent = caption
 local big, bigLine = label(.45, .12)
 
 big.Text = "Loading"
-local actors = RS:WaitForChild("Actors", 40)
+local actors = RS:WaitForChild("Actors", 60)
 local models = {}
-for name in Scene.CAST do
+for name in Scene.CAST do      -- Roblox sends the clothes; this gets everybody ready
 	local m = actors and actors:FindFirstChild(name)
 	models[name] = m and m:Clone() or Scene.plainRig(name)
 	local h = models[name]:FindFirstChildWhichIsA("Humanoid")
@@ -44,8 +44,12 @@ for name in Scene.CAST do
 		pcall(function() h.EvaluateStateMachine = false end)
 	end
 end
-local stage = Scene.build(workspace, models)
-pcall(function() game:GetService("ContentProvider"):PreloadAsync({ stage }) end)
+local store = {}
+for _, m in RS:WaitForChild("Models"):GetChildren() do store[m.Name] = m end
+local stage = Scene.build(workspace, models, store)
+local load = { stage }
+for _, id in Scene.FACES do local d = Instance.new("Decal"); d.Texture = "rbxassetid://" .. string.format("%d", id); table.insert(load, d) end
+pcall(function() game:GetService("ContentProvider"):PreloadAsync(load) end)
 
 local cam, start = workspace.CurrentCamera, os.clock() + 3
 Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then start = os.clock() + 3 end end)

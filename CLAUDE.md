@@ -68,3 +68,8 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 | `bounce/render/`, `bounce/render/setlib/` | sets (built-in and saved) |
 | `examples/demo/` | the smallest complete example (script.txt + plan.json) |
 | `assets/` | characters, set models, sounds, textures, fonts |
+
+## Style from now on (the user's choice, Dec 2026)
+- Videos are made in **Roblox Studio** (`studio/`), with everything taken directly from Roblox: catalogue faces, clothes, hair and accessories, store models, joint animation. No drawn faces or painted clothes.
+- Characters talk by swapping real catalogue faces. Look: bright colours, hard shadows, a cut about every 2 seconds, captions of 1-4 words in white and light blue capitals.
+- Studio can't run here: the user opens the place, records it, and sends the recording. Remove scripts from every store model.

@@ -1,0 +1,43 @@
+-- lune run prep.luau <folder with downloaded models>   cleans, scales and centres Roblox store models -> models/<name>.rbxm
+local fs, process, roblox = require("@lune/fs"), require("@lune/process"), require("@lune/roblox")
+local V, CF, C3 = roblox.Vector3.new, roblox.CFrame.new, roblox.Color3
+-- name, store id, scale, turn (degrees), colour boost
+local LIST = {
+	{ "tudor", 2652184184, .62, 0, 1.35 }, { "cream", 10834246457, .42, 0, 1.15 }, { "stone", 13265875840, .44, 0, 1.3 }, { "cottage", 9532733400, .46, 0, 1.2 }, { "teal", 11883289727, .95, 0, 1.2 },
+	{ "stall", 137604415182055, .62, 0, 1.1 }, { "lantern", 75448664979272, 1.05, 0, 1.2 }, { "flags", 114328121653426, 1.9, 0, 1.2 }, { "nightstand", 230308375, 30, 0, 1.2 }, { "broom", 12989682013, 1.15, 0, 1 }, { "barrel", 11090194940, .62, 0, 1.3 },
+}
+local SKIP = { "LuaSourceContainer", "Camera", "ValueBase", "RemoteEvent", "RemoteFunction", "BindableEvent", "Sound", "JointInstance", "Smoke", "Fire", "Light", "ParticleEmitter", "ClickDetector", "ProximityPrompt", "Constraint", "BodyMover", "TouchTransmitter", "Humanoid" }
+for _, l in LIST do
+	local name, id, k, turn, boost = table.unpack(l)
+	local tops = roblox.deserializeModel(fs.readFile(process.args[1] .. "/" .. string.format("%d", id) .. ".bin"))
+	local m, parts, gone = roblox.Instance.new("Model"), {}, 0
+	m.Name = name
+	for _, top in tops do
+		local all = top:GetDescendants(); table.insert(all, top)
+		local function bad(d) for _, c in SKIP do if d:IsA(c) or d.ClassName == c then return true end end return false end
+		for _, d in all do if d:IsA("BasePart") then table.insert(parts, d) end end
+		for _, d in all do if bad(d) then d.Parent = nil; if d:IsA("LuaSourceContainer") then gone += 1 end end end
+	end
+	local lo, hi = V(1e9, 1e9, 1e9), V(-1e9, -1e9, -1e9)
+	local rot = roblox.CFrame.Angles(0, math.rad(turn), 0)
+	for _, p in parts do
+		local c, h = rot * p.CFrame, p.Size / 2
+		for x = -1, 1, 2 do for y = -1, 1, 2 do for z = -1, 1, 2 do local q = (c * CF(h.X * x, h.Y * y, h.Z * z)).Position; lo, hi = lo:Min(q), hi:Max(q) end end end
+	end
+	local base = V((lo.X + hi.X) / 2, lo.Y, (lo.Z + hi.Z) / 2)
+	for _, p in parts do
+		local c = rot * p.CFrame
+		p.CFrame = CF((c.Position - base) * k) * (c - c.Position)
+		p.Size = p.Size * k
+		p.Anchored, p.CanCollide = true, false
+		for _, x in p:GetChildren() do if x:IsA("DataModelMesh") then pcall(function() if x.ClassName == "SpecialMesh" and x.MeshType.Name == "FileMesh" then x.Scale = x.Scale * k end; x.Offset = x.Offset * k end) elseif x:IsA("BasePart") then x.Parent = nil end end
+		local r, g, b = p.Color.R, p.Color.G, p.Color.B
+		local mean = (r + g + b) / 3
+		local function f(v) return math.clamp((mean + (v - mean) * 1.25) * boost, 0, 1) end
+		p.Color = C3.new(f(r), f(g), f(b))
+		p.Parent = m
+	end
+	for _, d in m:GetDescendants() do assert(not d:IsA("LuaSourceContainer"), "script left in " .. name) end
+	fs.writeFile("models/" .. name .. ".rbxm", roblox.serializeModel({ m }))
+	print(name, #parts, "parts, size", (hi - lo) * k, gone, "scripts removed")
+end
