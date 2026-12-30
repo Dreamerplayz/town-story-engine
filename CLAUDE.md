@@ -95,7 +95,7 @@ The user sent a sheet of 33 faces from Roblox shorts and wants that style from t
 ## Where we are (keep this up to date, so a new chat can carry on)
 - **How a video gets made now:** idea -> script together -> user makes the voice in ElevenLabs -> Claude times the scene to it and builds the Roblox place -> user opens it in Studio, presses Play, records the screen (Windows + Alt + R, then R in the game) and uploads it -> Claude crops the 9:16 middle, adds voice, song and sound effects -> final video.
 - The user calls the Studio file by its version. Raise `S.VERSION` each time and put the file in `studio/download/`, then give the GitHub link.
-- **Vending machine short:** a full video was made from the user's Version 7 recording and sent. That recording was small (picture 413 x 735) and had the mouse arrow in it; a bigger one would look sharper. `studio/vending/sounds.py <voice.wav> <folder>` makes the soundtrack, `studio/finish_example.py` shows how the recording was finished.
+- **Vending machine short:** finished and sent, made from the user's slow motion recording (Version 9). `studio/vending/sounds.py <voice.wav> <folder>` makes the soundtrack, `studio/finish.py` turns the recording into the final picture. The slow motion way worked very well: use it for every story.
 - Finished: The Substitute parts 1 and 2 (Blender style). Stopped: the ceiling fan test.
 - Not kept on GitHub: the user's voice files and songs (their song is "Numbers", ask for it again if `assets/music/` is empty) and `studio/models/` (get them again with `prep.luau`, ids are inside).
 - **Next story:** new idea needed; use the new faces (see above) and the frog kid.
