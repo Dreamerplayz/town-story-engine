@@ -91,3 +91,11 @@ The user sent a sheet of 33 faces from Roblox shorts and wants that style from t
 ## Voice (the user's pick, Dec 2026)
 - The user records with ElevenLabs (Adam) and likes it 1.3x higher. Do it by playing the untouched recording 1.3x faster (`asetrate`), never by cutting pauses and pitch-shifting: that sounded choppy. `studio/voice_cut.py 99 99 1.3` makes the matching timings.
 - So ask for a recording about 1.3x longer than the video should be (90 s video = about 1:57).
+
+## Where we are (keep this up to date, so a new chat can carry on)
+- **How a video gets made now:** idea -> script together -> user makes the voice in ElevenLabs -> Claude times the scene to it and builds the Roblox place -> user opens it in Studio, presses Play, records the screen (Windows + Alt + R, then R in the game) and uploads it -> Claude crops the 9:16 middle, adds voice, song and sound effects -> final video.
+- The user calls the Studio file by its version. Raise `S.VERSION` each time and put the file in `studio/download/`, then give the GitHub link.
+- **Vending machine short:** Version 5 sent, voice approved. Waiting for the user's screen recording. Then: `studio/vending/sounds.py <voice.wav> <folder>` makes the soundtrack.
+- Finished: The Substitute parts 1 and 2 (Blender style). Stopped: the ceiling fan test.
+- Not kept on GitHub: the user's voice files and songs (their song is "Numbers", ask for it again if `assets/music/` is empty) and `studio/models/` (get them again with `prep.luau`, ids are inside).
+- **Next story:** new idea needed; use the new faces (see above) and the frog kid.
