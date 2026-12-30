@@ -6,7 +6,7 @@ S.FACES = {
 	oh = 7317691, flat = 8560915, smile = 144080495, scared = 258192246, yell = 405704879, laugh = 226216895, angry = 20418518, worried = 629933140,
 	grumpy = 66329524, frown = 7131857, sleep = 20010294, talk = 26619042, annoyed = 13038247, stare = 15637705, cry = 14123340, joy = 209713384, blink = 27861351, happy = 28999175,
 }
-local PALE, TAN, BROWN, GREY = RGB(240, 200, 166), RGB(214, 170, 116), RGB(104, 62, 38), RGB(204, 196, 198)
+local PALE, TAN, BROWN, GREY = RGB(226, 176, 138), RGB(200, 148, 98), RGB(104, 62, 38), RGB(204, 196, 198)
 local function part(parent, name, size, cf, color, material, shape)
 	local p = Instance.new("Part")
 	p.Name, p.Size, p.CFrame, p.Color = name, size, cf, color
@@ -32,7 +32,7 @@ local function glow(p, color)            -- shows its exact colour, whatever the
 end
 local function words(p, text, ink, w, h, font)      -- writing on the front (-Z) of a part
 	local g = Instance.new("SurfaceGui")
-	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence, g.MaxDistance = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, math.clamp(700 / p.Size.X, 4, 90), 1, 0
+	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence, g.MaxDistance = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, math.clamp(math.min(700 / p.Size.X, 160 / (p.Size.Y * (h or .8))), 4, 90), 1, 0
 	local t = Instance.new("TextLabel")
 	t.Size, t.Position, t.BackgroundTransparency = UDim2.fromScale(w or .9, h or .8), UDim2.fromScale((1 - (w or .9)) / 2, (1 - (h or .8)) / 2), 1
 	t.Text, t.TextColor3, t.TextScaled, t.Font, t.Parent = text, ink, true, font or Enum.Font.FredokaOne, g

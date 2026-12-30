@@ -8,7 +8,7 @@ local function make(c, extras)
 	d.Shirt, d.Pants = c.shirt, c.pants
 	if extras then
 		if c.hair then d.HairAccessory = string.format("%d", c.hair) end
-		if c.hat then d.HatAccessory = string.format("%d", c.hat) end
+		if c.hat then d.HatAccessory = type(c.hat) == "string" and c.hat or string.format("%d", c.hat) end
 		if c.neck then d.NeckAccessory = string.format("%d", c.neck) end
 	end
 	for _, k in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do d[k] = c.skin end

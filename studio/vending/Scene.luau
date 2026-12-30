@@ -5,15 +5,22 @@ S.CAST = {
 	Mayor = { hat = 163538941, shirt = 84556133512765, pants = 124508794499652, skin = PALE, c = { RGB(58, 40, 30), RGB(24, 24, 28), RGB(16, 16, 18) } },
 	Teacher = { hair = 62724852, shirt = 9169648038, pants = 5130510774, skin = PALE, c = { RGB(214, 170, 74), RGB(92, 78, 70), RGB(190, 78, 34) } },
 	Dad = { hair = 32278814, shirt = 14507160451, pants = 6429478307, skin = PALE, c = { RGB(38, 110, 46), RGB(100, 134, 180), RGB(64, 40, 26) } },
-	Pink = { hair = 74692916709346, shirt = 138334517549449, pants = 11946484803, skin = PALE, c = { RGB(232, 130, 160), RGB(140, 180, 210), RGB(140, 30, 34) } },
+	-- ten villagers, no two dressed the same
+	Pink = { hat = 233615431, shirt = 138334517549449, pants = 11946484803, skin = PALE, c = { RGB(232, 130, 160), RGB(140, 180, 210), RGB(200, 150, 60) } },
 	Green = { hair = 63690008, shirt = 130483261, pants = 17758159455, skin = TAN, c = { RGB(40, 130, 50), RGB(96, 60, 32), RGB(170, 110, 40) } },
 	Grey = { hair = 16630147, shirt = 101398014293237, pants = 113764843878128, skin = BROWN, c = { RGB(110, 110, 114), RGB(26, 24, 26), RGB(18, 16, 16) } },
-	Stripe = { hair = 6187500468, shirt = 12499553293, pants = 5130510774, skin = TAN, c = { RGB(220, 150, 90), RGB(92, 78, 70), RGB(92, 62, 40) } },
+	Stripe = { hair = 376548738, shirt = 12499553293, pants = 5130510774, skin = TAN, c = { RGB(220, 150, 90), RGB(92, 78, 70), RGB(92, 50, 30) } },
 	Orange = { hair = 15913837, shirt = 7974465569, pants = 16776413771, skin = BROWN, c = { RGB(190, 92, 30), RGB(40, 62, 110), RGB(20, 18, 18) } },
-	Girl = { hair = 76933646020995, shirt = 6204335738, pants = 11946484803, skin = PALE, scale = 62, c = { RGB(110, 170, 200), RGB(140, 180, 210), RGB(226, 190, 120) } },
-	YoungMayor = { hat = 163538941, shirt = 130483261, pants = 113764843878128, skin = PALE, c = { RGB(40, 110, 50), RGB(26, 24, 26), RGB(16, 16, 18) } },
+	Denim = { hat = 153955895, shirt = 12239728653, pants = 11156354025, skin = PALE, c = { RGB(60, 90, 140), RGB(96, 72, 66), RGB(170, 200, 120) } },
+	Flannel = { hat = 1772336109, shirt = 114389149277074, pants = 95641257584820, skin = TAN, c = { RGB(180, 36, 34), RGB(40, 40, 44), RGB(210, 80, 70) } },
+	Rainbow = { hat = 115347302790448, shirt = 6204342937, pants = 11946484803, skin = BROWN, c = { RGB(70, 150, 170), RGB(140, 180, 210), RGB(40, 26, 22) } },
+	Baker = { hat = 134793570265949, shirt = 129554292142055, pants = 11156354025, skin = PALE, c = { RGB(226, 206, 176), RGB(96, 72, 66), RGB(220, 190, 40) } },
+	Knit = { hat = 236398736, shirt = 6044032273, pants = 10404289382, skin = TAN, c = { RGB(70, 50, 60), RGB(110, 92, 80), RGB(20, 130, 130) } },
+	Girl = { hat = "12868069637,13871828823", shirt = 6204335738, pants = 11946484803, skin = PALE, scale = 62, c = { RGB(110, 170, 200), RGB(140, 180, 210), RGB(226, 190, 120) } },
+	YoungMayor = { hat = 163538941, shirt = 5345957544, pants = 11156354025, skin = PALE, c = { RGB(210, 206, 196), RGB(96, 72, 66), RGB(16, 16, 18) } },
 }
-local CROWD = { "Pink", "Green", "Grey", "Stripe", "Orange", "Pink", "Green", "Grey", "Stripe", "Orange" }
+local CROWD = { "Pink", "Green", "Grey", "Flannel", "Orange", "Rainbow", "Denim", "Stripe", "Baker", "Knit" }
+S.LIGHT = { Brightness = 1.5, Ambient = RGB(130, 122, 128), OutdoorAmbient = RGB(140, 132, 138) }     -- warm shade, so skin and clothes keep their colours
 
 -- ---------------------------------------------------------------- places
 local GLASSZ, EDGE, TOPY = 64, 40, 66
@@ -31,9 +38,11 @@ end
 local TINTS = { RGB(214, 40, 44), RGB(30, 112, 214), RGB(240, 176, 34), RGB(44, 150, 92), RGB(226, 104, 34), RGB(150, 70, 170) }
 local function snack(root, models, kind, x, y, z, i)
 	local c = TINTS[i % #TINTS + 1]
-	put(root, models, kind, CF(x, y, z), (kind == "chips" or kind == "soda") and c or nil)
+	put(root, models, kind, CF(x, y, z), c)
 	if kind == "chips" then
 		local p = box(root, "BagLabel", V(22, 12, .6), CF(x, y + 25, z + 9.6) * ANG(0, rad(180), 0), RGB(248, 236, 200)); words(p, "CHIPS", c)
+	elseif kind == "gum" then
+		local p = box(root, "GumLabel", V(18, 11, .6), CF(x, y + 21, z + 9.4) * ANG(0, rad(180), 0), RGB(255, 226, 236)); words(p, "GUM", RGB(214, 40, 110))
 	end
 end
 local function coil(root, x, y, z0, z1, r)       -- a big metal spiral; turns when somebody buys
@@ -52,27 +61,27 @@ local function turnCoil(c, spin)
 end
 
 local function machine(root, models)
-	local steel, wall, red = RGB(104, 116, 148), RGB(28, 98, 150), RGB(204, 34, 40)
+	local steel, wall, red = RGB(138, 142, 156), RGB(74, 128, 160), RGB(204, 34, 40)
 	-- shelf B: the town's ground
 	box(root, "Shelf", V(200, 5, 112), CF(0, -2.5, -16), steel, Enum.Material.DiamondPlate)
-	box(root, "ShelfLip", V(200, 9, 2), CF(0, -4.5, EDGE + 1), RGB(178, 188, 208))
-	box(root, "Boardwalk", V(70, .5, 20), CF(0, .15, 30), RGB(112, 56, 38), Enum.Material.WoodPlanks)
-	box(root, "Street", V(17, .4, 82), CF(0, .1, -21), RGB(96, 110, 156), Enum.Material.Cobblestone)
+	box(root, "ShelfLip", V(200, 9, 2), CF(0, -4.5, EDGE + 1), RGB(190, 192, 202))
+	box(root, "Boardwalk", V(70, .5, 20), CF(0, .15, 30), RGB(124, 82, 58), Enum.Material.WoodPlanks)
+	box(root, "Street", V(17, .4, 82), CF(0, .1, -21), RGB(134, 134, 148), Enum.Material.Cobblestone)
 	for i = 0, 3 do local p = box(root, "Price", V(20, 6, .6), CF(-66 + i * 44, -4.4, EDGE + 2.2) * ANG(0, rad(180), 0), RGB(250, 226, 90)); words(p, "B" .. (i + 3) .. "  $1", RGB(180, 24, 30)) end
 	-- roof (the shelf above) and the bulb that is their sun
 	local roof = box(root, "Roof", V(200, 4, 112), CF(0, TOPY + 2, -16), RGB(84, 96, 130)); roof.CastShadow = false
-	local lip = box(root, "RoofLip", V(200, 8, 2), CF(0, TOPY, EDGE + 1), RGB(178, 188, 208)); lip.CastShadow = false
+	local lip = box(root, "RoofLip", V(200, 8, 2), CF(0, TOPY, EDGE + 1), RGB(190, 192, 202)); lip.CastShadow = false
 	S.bulb = mover(models.bulb, root); move(S.bulb, CF(0, TOPY, 6) * ANG(rad(180), 0, 0))
 	S.bulbGlow = box(root, "BulbGlow", V(9, 9, 9), CF(0, TOPY - 11.4, 6), RGB(255, 236, 170), Enum.Material.Neon, BALL); S.bulbGlow.CastShadow = false
 	-- inside walls
-	for i = 0, 19 do local w = box(root, "Back", V(10, 330, 2), CF(-95 + i * 10, -50, -72), i % 2 == 0 and wall or RGB(36, 112, 166)); w.CastShadow = false end
+	for i = 0, 19 do local w = box(root, "Back", V(10, 330, 2), CF(-95 + i * 10, -50, -72), i % 2 == 0 and wall or RGB(88, 144, 176)); w.CastShadow = false end
 	for _, x in { -101, 101 } do local w = box(root, "Side", V(2, 330, 136), CF(x, -50, -4), RGB(196, 60, 44)); w.CastShadow = false end
 	-- the other shelves
 	local rows = { { 68, 1 }, { -72, 2 }, { -138, 3 } }
 	local kinds = { "soda", "chips", "gum", "chips", "soda" }
 	for _, q in rows do
 		local y, k = q[1], q[2]
-		if k > 1 then box(root, "Shelf", V(200, 5, 112), CF(0, y - 2.5, -16), steel, Enum.Material.DiamondPlate); box(root, "ShelfLip", V(200, 9, 2), CF(0, y - 4.5, EDGE + 1), RGB(178, 188, 208)) end
+		if k > 1 then box(root, "Shelf", V(200, 5, 112), CF(0, y - 2.5, -16), steel, Enum.Material.DiamondPlate); box(root, "ShelfLip", V(200, 9, 2), CF(0, y - 4.5, EDGE + 1), RGB(190, 192, 202)) end
 		for i = 1, 5 do snack(root, models, kinds[(i + k) % 5 + 1], -80 + (i - 1) * 40, y + (k == 1 and 1 or 0), 14, i + k) end
 	end
 	-- the outside of the machine
@@ -101,9 +110,9 @@ end
 -- the giant girl's room. From inside the machine it looks like a painting.
 local function outside(root)
 	local function far(size, cf, c) return glow(box(root, "Far", size, cf, c), c) end
-	far(V(1900, 1300, 6), CF(0, 330, 900), RGB(104, 176, 232)); far(V(6, 1300, 1500), CF(-900, 330, 160), RGB(120, 186, 236)); far(V(6, 1300, 1500), CF(900, 330, 160), RGB(120, 186, 236)); far(V(1900, 1300, 6), CF(0, 330, -560), RGB(236, 172, 200))
+	far(V(1900, 1300, 6), CF(0, 330, 900), RGB(104, 176, 232)); far(V(6, 1300, 1500), CF(-900, 330, 160), RGB(120, 186, 236)); far(V(6, 1300, 1500), CF(900, 330, 160), RGB(120, 186, 236)); far(V(1900, 1300, 6), CF(0, 330, -150), RGB(236, 172, 200))
 	far(V(1900, 6, 1500), CF(0, 960, 160), RGB(232, 238, 248))
-	local f = box(root, "RoomFloor", V(1900, 6, 1500), CF(0, -273, 160), RGB(122, 70, 48), Enum.Material.WoodPlanks); f.CastShadow = false
+	local f = box(root, "RoomFloor", V(1900, 6, 1500), CF(0, -273, 160), RGB(142, 100, 74), Enum.Material.WoodPlanks); f.CastShadow = false
 	for i = 1, 16 do
 		local x, y = ((i * 397) % 1500) - 750, 30 + (i * 211) % 480
 		for k = -1, 1 do local c = round(box(root, "Cloud", V(k == 0 and 130 or 86, k == 0 and 60 or 40, 6), CF(x + k * 52, y + (k == 0 and 8 or 0), 892), RGB(236, 244, 255), Enum.Material.Neon)); c.CastShadow = false end
@@ -152,21 +161,21 @@ local function indoors(root)                     -- dad's living room
 	for _, q in { { V(13, .6, 1.4), 0, 3 }, { V(13, .6, 1.4), 0, 11 }, { V(.6, 8, 1.4), -6.2, 7 }, { V(.6, 8, 1.4), 6.2, 7 }, { V(.4, 8, 1), 0, 7 } } do box(root, "Frame", q[1], c * CF(q[2], q[3], 8.6), RGB(232, 236, 246)) end
 	box(root, "Rod", V(17, .4, .4), c * CF(0, 11.8, 7.6), RGB(90, 50, 30), Enum.Material.Wood)
 	S.curtains = {}
-	for side = -1, 1, 2 do for k = 0, 5 do table.insert(S.curtains, { box(root, "Curtain", V(1.15, 9.6, .7), CF(), k % 2 == 0 and RGB(190, 30, 40) or RGB(164, 22, 34), Enum.Material.Fabric), side, k }) end end
-	box(root, "Rug", V(12, .2, 8), c * CF(0, .1, 0), RGB(36, 112, 166), Enum.Material.Fabric)
+	for side = -1, 1, 2 do for k = 0, 5 do table.insert(S.curtains, { box(root, "Curtain", V(1.15, 9.6, .7), CF(), k % 2 == 0 and RGB(190, 30, 40) or RGB(164, 22, 34), Enum.Material.SmoothPlastic), side, k }) end end
+	box(root, "Rug", V(12, .2, 8), c * CF(0, .1, 0), RGB(36, 112, 166), Enum.Material.SmoothPlastic)
 end
 
 local function windowsill(root, models)          -- the end: outside at last
 	local c = CF(SILL)
 	local paint = RGB(214, 220, 234)
-	box(root, "Sill", V(170, 6, 46), c * CF(0, -3, 0), paint, Enum.Material.SmoothPlastic); box(root, "Grass", V(164, .5, 26), c * CF(0, .2, -7), RGB(72, 140, 62), Enum.Material.Grass); box(root, "Street", V(164, .6, 13), c * CF(0, .1, 13), RGB(96, 110, 156), Enum.Material.Cobblestone)
+	box(root, "Sill", V(170, 6, 46), c * CF(0, -3, 0), paint, Enum.Material.SmoothPlastic); box(root, "Grass", V(164, .5, 26), c * CF(0, .2, -7), RGB(72, 140, 62), Enum.Material.Grass); box(root, "Street", V(164, .6, 13), c * CF(0, .1, 13), RGB(134, 134, 148), Enum.Material.Cobblestone)
 	for i, n in { "cottage", "tudor", "cream", "stall", "tudor", "cottage", "cream" } do if n == "stall" then put(root, models, "barrel", c * CF(-9, 0, 2)); put(root, models, "lantern", c * CF(9, 0, 3)) else put(root, models, n, c * CF(-72 + (i - 1) * 24, 0, -8) * ANG(0, 0, 0) * ANG(0, rad(180), 0)) end end
 	S.skyPanel = glow(box(root, "HerSky", V(1400, 1000, 4), c * CF(0, 160, -420), RGB(96, 164, 236)), RGB(96, 164, 236))
-	S.stars, S.puffs = {}, {}
+	S.stars, S.puffs, S.frame = {}, {}, {}
 	for i = 1, 70 do S.stars[i] = box(root, "Star", V(2.2, 2.2, 1), c * CF(((i * 397) % 900) - 450, 10 + (i * 211) % 430, -4000), RGB(255, 250, 220), Enum.Material.Neon); S.stars[i].CastShadow = false end
 	local sun = box(root, "RealSun", V(70, 70, 10), c * CF(96, 190, -400), RGB(255, 226, 120), Enum.Material.Neon); round(sun); sun.CastShadow = false; S.sun = sun
 	for i = 1, 9 do for k = -1, 1 do local q = round(box(root, "Cloud", V(k == 0 and 70 or 46, k == 0 and 28 or 20, 5), c * CF(((i * 263) % 700) - 350 + k * 26, 40 + (i * 97) % 200, -408), RGB(240, 246, 255), Enum.Material.Neon)); q.CastShadow = false; table.insert(S.puffs, q) end end
-	for _, q in { { V(10, 260, 10), -92, 130 }, { V(10, 260, 10), 92, 130 }, { V(194, 10, 10), 0, 176 }, { V(6, 176, 6), 0, 90 }, { V(184, 6, 6), 0, 92 } } do local p = box(root, "WindowFrame", q[1], c * CF(q[2], q[3], -30), paint); p.CastShadow = false end
+	for _, q in { { V(10, 260, 10), -92, 130 }, { V(10, 260, 10), 92, 130 }, { V(194, 10, 10), 0, 176 }, { V(6, 176, 6), 0, 90 }, { V(184, 6, 6), 0, 92 } } do local p = box(root, "WindowFrame", q[1], c * CF(q[2], q[3], -30), paint); p.CastShadow = false; table.insert(S.frame, p) end
 	for side = -1, 1, 2 do local w = box(root, "Wall", V(300, 600, 6), c * CF(side * 246, 60, -28), RGB(236, 172, 200)); w.CastShadow = false; for k = 0, 4 do box(root, "Drape", V(9, 200, 7), c * CF(side * (100 + k * 9), 90, -20 - (k % 2) * 3), RGB(250, 226, 120)).CastShadow = false end end
 	local w = box(root, "Wall", V(200, 300, 6), c * CF(0, -156, -28), RGB(236, 172, 200)); w.CastShadow = false
 	S.skyEyes = {}
@@ -183,9 +192,9 @@ function S.build(parent, actors, models)
 	S.sign, S.oldSign = board(root, 8.4, 4.6, "HELLO?"), board(root, 7, 4, "HELLO?")
 	S.oldSign.list[1][1].Color = RGB(214, 196, 156)
 	-- writing on the foggy glass
-	S.fog = round(box(root, "Fog", V(50, 42, 1), CF(), RGB(236, 244, 252))); S.fog.Transparency, S.fog.CastShadow = .62, false
+	S.fog = round(box(root, "Fog", V(50, 42, 1), CF(), RGB(236, 244, 252))); S.fog.Transparency, S.fog.CastShadow = .3, false
 	S.write = box(root, "Writing", V(33, 26, .4), CF(), WHITE); S.write.Transparency, S.write.CastShadow = 1, false
-	S.writing = words(S.write, "HI.", RGB(26, 92, 168), .96, .9)
+	S.writing = words(S.write, "HI.", RGB(20, 44, 104), .96, .9)
 	S.arm = { box(root, "Finger", V(8, 22, 8), CF(), PALE), box(root, "Hand", V(24, 44, 24), CF(), PALE), box(root, "Sleeve", V(26, 60, 26), CF(), RGB(110, 170, 200)) }
 	S.desk, S.popcorn, S.piggy = mover(models.desk, root), mover(models.popcorn, root), mover(models.piggy, root)
 	S.coins, S.kernels, S.fallers = {}, {}, {}
@@ -193,10 +202,10 @@ function S.build(parent, actors, models)
 	for i = 1, 14 do S.kernels[i] = box(root, "Kernel", V(.24, .24, .24), CF(), RGB(252, 240, 196), nil, BALL) end
 	for _, n in { "tudor", "cream", "stall", "cottage", "teal", "tudor", "cream" } do table.insert(S.fallers, mover(models[n], root)) end
 	-- the drop
-	for i = -5, 5 do local w = box(root, "Chute", V(12, 420, 2), CF(CHUTE) * CF(i * 12, 0, -46), i % 2 == 0 and RGB(28, 98, 150) or RGB(36, 112, 166)); w.CastShadow = false end
+	for i = -5, 5 do local w = box(root, "Chute", V(12, 420, 2), CF(CHUTE) * CF(i * 12, 0, -46), i % 2 == 0 and RGB(74, 128, 160) or RGB(88, 144, 176)); w.CastShadow = false end
 	S.rungs = {}
-	for i = 1, 7 do S.rungs[i] = box(root, "Rung", V(130, 5, 4), CF(), RGB(178, 188, 208)); S.rungs[i].CastShadow = false end
-	S.den = box(root, "Rug", V(330, 3, 240), CF(DEN) * CF(0, -1, 0), RGB(222, 92, 130), Enum.Material.Fabric); S.den.CastShadow = false
+	for i = 1, 7 do S.rungs[i] = box(root, "Rung", V(130, 5, 4), CF(), RGB(190, 192, 202)); S.rungs[i].CastShadow = false end
+	S.den = box(root, "Rug", V(330, 3, 240), CF(DEN) * CF(0, -1, 0), RGB(222, 92, 130), Enum.Material.SmoothPlastic); S.den.CastShadow = false
 	S.motes = {}
 	for i = 1, 60 do local d = i % 8 == 0 and .12 or .06; S.motes[i] = box(root, "Mote", V(d, d, d), CF(), RGB(240, 244, 255), Enum.Material.Neon, BALL); S.motes[i].CastShadow = false end
 	root.Parent = parent
@@ -599,7 +608,7 @@ function S.update(t)
 		S.wasNight = A.night
 		local c = A.night and RGB(22, 28, 74) or RGB(96, 164, 236)
 		S.skyPanel.Color = c; for _, d in S.skyPanel:GetDescendants() do if d:IsA("Frame") then d.BackgroundColor3 = c end end
-		S.sun.CFrame = CF(SILL) * (A.night and CF(150, 270, -412) or CF(96, 190, -400)); S.sun.Color = A.night and RGB(224, 230, 255) or RGB(255, 226, 120); for _, q in S.puffs do q.Color = A.night and RGB(52, 60, 122) or RGB(240, 246, 255) end
+		S.sun.CFrame = CF(SILL) * (A.night and CF(150, 270, -412) or CF(96, 190, -400)); S.sun.Color = A.night and RGB(224, 230, 255) or RGB(255, 226, 120); for _, q in S.puffs do q.Color = A.night and RGB(40, 46, 96) or RGB(240, 246, 255) end; for _, q in S.frame do q.Color = A.night and RGB(58, 58, 88) or RGB(214, 220, 234) end
 		for i, q in S.stars do q.CFrame = CF(SILL) * CF(((i * 397) % 900) - 450, 10 + (i * 211) % 430, A.night and -414 or -4000) end
 	end
 	S.bulbGlow.Color = RGB(90, 84, 70):Lerp(RGB(255, 236, 170), A.flick or 1)
@@ -613,6 +622,6 @@ function S.update(t)
 		d.CFrame = far > 90 and NOWHERE or CF(eye:Lerp(look, q * 1.1 + .6) + V(p * 14 + sin(t * .7 + i), h * 11 + sin(t * .5 + i * 2) * .5, sin(i * 5) * 2))
 	end
 	local cf = CFrame.lookAt(eye, look) * ANG(rad(kick * 1.5), rad(kick * (shot % 2 == 0 and 5 or -5)), 0)
-	return cf, (fov or S.FOV) * (1 + kick * .07), A.focus or far, A.tint or { RGB(255, 251, 244), 0, 0 }
+	return cf, (fov or S.FOV) * (1 + kick * .07), A.focus or far, A.tint or { RGB(255, 250, 242), -.08, 0 }
 end
 return S

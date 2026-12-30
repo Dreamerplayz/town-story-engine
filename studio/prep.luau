@@ -18,7 +18,7 @@ local PAINT = {
 	teal = { { 209, 112, 49, 62, 146, 156 }, { 139, 227, 255, 206, 214, 214 } },
 }
 local FIX = {
-	gum = { V(80, 32, 110), V(24, 40, 17.6), 0 }, candybar = { V(32, 47, 73), V(40, 12, 12), 0 }, chips = { V(19, 23, 13), V(34, 46, 18), 0, true },
+	gum = { V(80, 32, 110), V(24, 40, 17.6), 0, true }, candybar = { V(32, 47, 73), V(40, 12, 12), 0 }, chips = { V(19, 23, 13), V(34, 46, 18), 0, true },
 }
 local SKIP = { "LuaSourceContainer", "Camera", "ValueBase", "RemoteEvent", "RemoteFunction", "BindableEvent", "Sound", "JointInstance", "Smoke", "Fire", "Light", "ParticleEmitter", "ClickDetector", "ProximityPrompt", "Constraint", "BodyMover", "TouchTransmitter", "Humanoid", "Folder", "ProceduralModel" }
 for _, l in LIST do

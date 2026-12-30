@@ -53,7 +53,8 @@ pcall(function() game:GetService("ContentProvider"):PreloadAsync(load) end)
 
 local Lighting = game:GetService("Lighting")
 local dof, mood = Instance.new("DepthOfFieldEffect"), Instance.new("ColorCorrectionEffect")
-dof.Enabled, dof.FarIntensity, dof.NearIntensity, dof.Parent, mood.Parent = false, .22, .1, Lighting, Lighting
+for k, v in Scene.LIGHT or {} do Lighting[k] = v end
+dof.Enabled, dof.FarIntensity, dof.NearIntensity, dof.Parent, mood.Parent = false, .14, .06, Lighting, Lighting
 local cam, start = workspace.CurrentCamera, os.clock() + 3
 Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then start = os.clock() + 3 end end)
 Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
@@ -62,7 +63,7 @@ Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	t = math.clamp(t, 0, Scene.LENGTH - .001)
 	local cf, fov, focus, tint = Scene.update(t)
 	cam.CameraType, cam.FieldOfView, cam.CFrame = Enum.CameraType.Scriptable, fov or Scene.FOV, cf
-	if focus then dof.Enabled, dof.FocusDistance, dof.InFocusRadius = true, focus, math.max(8, focus * .6) end
+	if focus then dof.Enabled, dof.FocusDistance, dof.InFocusRadius = true, focus, math.max(10, focus * .9) end
 	mood.TintColor, mood.Saturation, mood.Brightness = tint and tint[1] or Color3.new(1, 1, 1), tint and tint[2] or 0, tint and tint[3] or 0
 	local h = frame.AbsoluteSize.Y
 	big.TextSize = h * .06
