@@ -28,7 +28,7 @@ for i,k in first.items():
     lo,hi=T[k-1],T[k]+.25; c=[s for s in sil if s[0]>lo-.05 and s[1]<hi+.15]
     if c: bnd[max(c,key=lambda s:s[1]-s[0])]=i
     else: print("no pause before line",i+1)
-LONG={26:.42,34:.32,13:.3,17:.3,42:.45,29:.3}
+LONG={}
 G=float(__import__("sys").argv[1]); I=float(__import__("sys").argv[2]); SP=float(__import__("sys").argv[3])
 keep=[]; pos=0; mp=[]          # mp: (old time, new time) breakpoints
 out=[]; tlen=0

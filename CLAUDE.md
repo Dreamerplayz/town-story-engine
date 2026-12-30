@@ -88,3 +88,6 @@ The user sent a sheet of 33 faces from Roblox shorts and wants that style from t
 - First look for matching ones on Roblox. Draw any that are missing in the same style; the user then uploads those to Roblox as decals and sends the ids.
 - One set of mouths per mood, so characters can talk while staying angry, sad and so on.
 
+## Voice (the user's pick, Dec 2026)
+- The user records with ElevenLabs (Adam) and likes it 1.3x higher. Do it by playing the untouched recording 1.3x faster (`asetrate`), never by cutting pauses and pitch-shifting: that sounded choppy. `studio/voice_cut.py 99 99 1.3` makes the matching timings.
+- So ask for a recording about 1.3x longer than the video should be (90 s video = about 1:57).

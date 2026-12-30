@@ -1,6 +1,6 @@
 -- "The town in a vending machine". Every shot hangs on a spoken line (T), so a new voice moves the pictures by itself.
 S.FOV = 45
-S.VERSION = "Version 4"
+S.VERSION = "Version 5"
 S.CAST = {      -- everybody has their own hair and clothes; Kid is the mascot: yellow raincoat and frog hat
 	Kid = { hat = "124401168038606", shirt = 14919932951, pants = 16776413771, skin = PALE, c = { RGB(232, 184, 30), RGB(40, 62, 110), RGB(110, 180, 70) } },
 	Mayor = { hat = "163538941", shirt = 11442958768, pants = 71727134703037, skin = PALE, c = { RGB(26, 36, 84), RGB(24, 40, 90), RGB(16, 16, 18) } },
