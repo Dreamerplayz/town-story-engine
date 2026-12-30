@@ -9,7 +9,7 @@ add("ModuleScript", "Scene", src["Scene.luau"], g:GetService("ReplicatedStorage"
 add("Script", "Actors", src["Actors.server.luau"], g:GetService("ServerScriptService"))
 local box, store = roblox.Instance.new("Folder"), {}
 box.Name = "Models"; box.Parent = g:GetService("ReplicatedStorage")
-for _, f in fs.readDir("models") do local m = roblox.deserializeModel(fs.readFile("models/" .. f))[1]; m.Parent = box; store[m.Name] = m end
+for _, f in fs.readDir("models") do if not src["Scene.luau"]:find('"' .. f:gsub("%.rbxm$", "") .. '"') and not src["Scene.luau"]:find("models." .. f:gsub("%.rbxm$", ""), 1, true) then continue end local m = roblox.deserializeModel(fs.readFile("models/" .. f))[1]; m.Parent = box; store[m.Name] = m end
 local sp = roblox.Instance.new("StarterPlayerScripts"); sp.Parent = g:GetService("StarterPlayer")
 add("LocalScript", "Film", src["Player.client.luau"], sp)
 g:GetService("Players").CharacterAutoLoads = false

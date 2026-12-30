@@ -73,3 +73,10 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 - Videos are made in **Roblox Studio** (`studio/`), with everything taken directly from Roblox: catalogue faces, clothes, hair and accessories, store models, joint animation. No drawn faces or painted clothes.
 - Characters talk by swapping real catalogue faces. Look: bright colours, hard shadows, a cut about every 2 seconds, captions of 1-4 words in white and light blue capitals.
 - Studio can't run here: the user opens the place, records it, and sends the recording. Remove scripts from every store model.
+
+## Characters (the user's rules, Dec 2026)
+- **Mascot / main character of the videos:** a kid in a yellow raincoat (shirt 14919932951), dark jeans (16776413771) and a big-eyed frog hat (124401168038606). Nobody else gets a frog hat or a yellow raincoat.
+- Everybody is unique: no copies of a person, no hairstyle used twice, no outfit used twice.
+- Never use the bacon hair or the old default hairs (63690008, 376548738, 62724852).
+- Modern look: modern clothes, hair and buildings. Pick hair that leaves both eyes clear.
+- `studio/cast/`: `dress.py` + `look.py` draw everybody in their real items, to check before sending (they still point at a scratch folder).

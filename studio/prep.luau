@@ -8,6 +8,8 @@ local LIST = {
 	-- "h12" means: make it 12 studs tall
 	{ "chips", 2472105778, "h46", 0, 1 }, { "gum", 1242176621, "h40", 0, 1 }, { "soda", 109029950873008, "h42", 0, 1 }, { "candybar", 39260999, "h12", 0, 1 }, { "cookie", 2623531347, "h9", 0, 1.1 },
 	{ "piggy", 92080015426979, "h70", 0, 1.1 }, { "coin", 1564608051, "h14", 0, 1.1 }, { "popcorn", 1369486824, "h1.7", 0, 1 }, { "bulb", 16336184568, "h16", 0, 1 }, { "desk", 17113476226, "h2.6", 0, 1.2 },
+	-- the modern town
+	{ "flats", 18828737131, "h30", 0, 1.1 }, { "glass", 277678404, "h44", 0, 1.1 }, { "tower", 3362157216, "h50", 0, 1.1 }, { "cafe", 76052540950155, "h14", 0, 1.1 }, { "red", 10368934263, "h32", 0, 1.1 }, { "streetlamp", 17230614412, "h13", 0, 1.1 },
 }
 -- repaint: from this colour, to that one (bright red roofs, cream and teal walls)
 local PAINT = {
@@ -57,6 +59,7 @@ for _, l in LIST do
 	end
 	local fix = FIX[name]                 -- meshes whose real shape differs from their block
 	if fix then local p = parts[1]; p.Size = fix[2]; p.CFrame = CF(0, fix[2].Y / 2, 0) * roblox.CFrame.Angles(0, fix[3], 0); local x = p:FindFirstChildWhichIsA("SpecialMesh"); x.Scale = fix[1]; x.Offset = V(0, 0, 0); if fix[4] then x.TextureId = "" end end
+	if name == "red" then for _, q in m:GetChildren() do if math.max(q.Size.X, q.Size.Y, q.Size.Z) < .45 or (q.CFrame.Position.X > 3 and q.Size.Y < 6) then q.Parent = nil end end end     -- lighter: drops specks and what is behind it
 	for _, d in m:GetDescendants() do assert(not d:IsA("LuaSourceContainer"), "script left in " .. name) end
 	fs.writeFile("models/" .. name .. ".rbxm", roblox.serializeModel({ m }))
 	print(name, #parts, "parts, size", (hi - lo) * k, gone, "scripts removed")

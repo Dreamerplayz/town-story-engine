@@ -32,7 +32,7 @@ shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, BLUE), ColorSeque
 shine.Parent = caption
 local big, bigLine = label(.45, .12)
 
-big.Text = "Loading"
+big.Text = Scene.VERSION and "Loading " .. Scene.VERSION or "Loading"
 local actors = RS:WaitForChild("Actors", 60)
 local models = {}
 for name in Scene.CAST do      -- Roblox sends the clothes; this gets everybody ready
