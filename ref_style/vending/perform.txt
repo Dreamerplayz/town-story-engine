@@ -1,0 +1,43 @@
+# guide voice only (for timing): speed | pitch | loudness | pause after | text
+1.04|1.00|0|0.34|In this town, we live inside a vending machine.
+1.04|1.00|0|0.34|And tonight, they're throwing me off the shelf.
+1.04|1.00|1|0.34|Because I said somebody is WATCHING us.
+1.04|1.00|0|0.34|I'm twelve. I live on shelf B, between the chips and the gum.
+1.04|1.00|0|0.34|Our sun is a light bulb. It buzzes.
+1.04|1.00|0|0.34|Our sky is a big piece of glass.
+1.04|1.00|0|0.34|And everybody knows there's nothing behind the glass.
+1.04|1.00|0|0.34|The mayor says it's just a painting.
+1.04|1.00|1|0.34|But every day, at noon, the painting BLINKS.
+1.04|1.00|0|0.34|I told my teacher. She gave me detention.
+1.04|1.00|0|0.34|I told my dad. He closed the curtains.
+1.04|1.00|0|0.34|So I made a sign. A really big one.
+1.04|1.00|0|0.34|It said, "HELLO?"
+1.04|1.00|0|0.34|And I held it up to the glass.
+1.04|1.00|0|0.34|For a whole week, nothing happened.
+1.04|1.00|0|0.34|Then a giant finger wrote back.
+1.04|1.00|0|0.34|It wrote, "HI."
+1.10|1.00|1|0.20|I ran and got the whole town!
+1.04|1.00|0|0.34|But when they came, the word was gone.
+1.04|1.00|1|0.34|And the mayor was FURIOUS.
+1.04|1.00|2|0.34|"There is NOBODY out there!" he yelled.
+1.04|1.00|0|0.34|So they marched me to the edge.
+1.04|1.00|0|0.34|Everybody came. Somebody even brought popcorn.
+1.04|1.00|0|0.34|"Any last words?" said the mayor.
+1.04|1.00|0|0.34|"Yeah," I said. "Look behind you."
+1.04|1.00|1|0.34|And the whole sky was one giant EYE.
+1.04|1.00|0|0.34|Nobody screamed. Nobody even moved.
+1.04|1.00|0|0.34|Then the finger wrote one more thing.
+1.04|1.00|0|0.34|"ARE YOU STUCK?"
+1.04|1.00|0|0.34|And the mayor started to cry.
+1.04|1.00|0|0.34|Because he always knew.
+1.04|1.00|0|0.34|He made a sign too, when he was a kid.
+1.04|1.00|0|0.34|But nobody ever wrote back.
+1.04|1.00|0|0.34|Then we heard a coin drop.
+1.10|1.00|1|0.20|And another one. And another one!
+1.04|1.00|0|0.34|And all the shelves started to turn.
+1.04|1.00|1|0.34|She bought us ALL.
+1.04|1.00|0|0.34|Every house. Every shop. Even the mayor.
+1.04|1.00|0|0.34|It took her whole piggy bank.
+1.04|1.00|0|0.34|Now we live on her windowsill, and our sun is the REAL one.
+1.04|1.00|0|0.34|But last night, I looked up at HER sky.
+1.04|1.00|0|0.34|And it blinked.

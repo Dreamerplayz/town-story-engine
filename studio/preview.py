@@ -13,7 +13,7 @@ for m in (cube, ball, cyl, disc): m.materials.append(None)
 MATS = {}
 plane = mesh(P.primitive_plane_add, size=1)
 lin = lambda c: tuple(x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c)
-for i, f in ([(os.path.basename(p)[:4], json.load(open(p))[0]) for p in many] if many else [(i, f) for i, f in enumerate(json.load(open(src))) if i % 3 == int(os.environ.get("LANE", i % 3))]):
+for i, f in ([(os.path.basename(p)[:4], json.load(open(p))[0]) for p in many] if many else [(i, f) for i, f in enumerate(json.load(open(src))) if i % 4 == int(os.environ.get("LANE", i % 4)) and (not os.environ.get("ONLY") or str(i) in os.environ["ONLY"].split(","))]):
     bpy.data.batch_remove(list(bpy.data.objects))
     def put(m, mw, c, a=1):
         o = bpy.data.objects.new("o", m); sc.collection.objects.link(o); o.matrix_world = mw; o.color = (*lin(c), a)
@@ -37,7 +37,7 @@ for i, f in ([(os.path.basename(p)[:4], json.load(open(p))[0]) for p in many] if
             k = s[1]*1.25; pl = bpy.data.meshes.get("f"+p["face"]) or plane.copy(); pl.name = "f"+p["face"]; pl.materials.clear(); pl.materials.append(mt)
             put(pl, m @ Matrix.Translation((0, 0, -.515*k)) @ Matrix.Rotation(math.pi, 4, "Y") @ Matrix.Diagonal((k*.98, k*.98, 1, 1)), (1, 1, 1))
         if p.get("text"):
-            t = bpy.data.curves.new("t", "FONT"); t.body = p["text"]; t.align_x = t.align_y = "CENTER"; t.size = min(s[1]*.8, s[0]*1.5/len(p["text"]))
+            t = bpy.data.curves.new("t", "FONT"); t.body = p["text"]; t.align_x = t.align_y = "CENTER"; t.size = min(s[1]*.8, s[0]*1.5/max(map(len, p["text"].split("\n"))))
             put(t, m @ Matrix.Translation((0, 0, -s[2]/2-.02)) @ Matrix.Rotation(math.pi, 4, "Y"), p["ink"])
-    cd = bpy.data.cameras.new("c"); cd.sensor_fit = "VERTICAL"; cd.angle = math.radians(45); cd.clip_end = 5000; cam = bpy.data.objects.new("c", cd); sc.collection.objects.link(cam); cam.matrix_world = M(f["cam"]); sc.camera = cam
+    cd = bpy.data.cameras.new("c"); cd.sensor_fit = "VERTICAL"; cd.angle = math.radians(f.get("fov", 45)); cd.clip_end = 5000; cam = bpy.data.objects.new("c", cd); sc.collection.objects.link(cam); cam.matrix_world = M(f["cam"]); sc.camera = cam
     sc.render.filepath = "%s/s%s.png" % (out, i); bpy.ops.render.render(write_still=True)

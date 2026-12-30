@@ -2,7 +2,7 @@
 local fs, process, roblox, luau, serde = require("@lune/fs"), require("@lune/process"), require("@lune/roblox"), require("@lune/luau"), require("@lune/serde")
 local name, out, prev = process.args[1], process.args[2], process.args[3]
 local src = {}
-for _, n in { "Scene.luau", "Actors.server.luau", "Player.client.luau" } do src[n] = fs.readFile(n == "Scene.luau" and name .. "/" .. n or n); luau.compile(src[n]) end
+for _, n in { "Scene.luau", "Actors.server.luau", "Player.client.luau" } do src[n] = fs.readFile(n == "Scene.luau" and name .. "/" .. n or n); if n == "Scene.luau" and fs.isFile(name .. "/Timing.luau") then src[n] = fs.readFile("kit.luau") .. "\n" .. fs.readFile(name .. "/Timing.luau") .. "\n" .. src[n] end; luau.compile(src[n]) end
 local g = roblox.Instance.new("DataModel")
 local function add(class, name, source, parent) local s = roblox.Instance.new(class); s.Name = name; s.Source = source; s.Parent = parent end
 add("ModuleScript", "Scene", src["Scene.luau"], g:GetService("ReplicatedStorage"))
@@ -16,7 +16,7 @@ g:GetService("Players").CharacterAutoLoads = false
 local L, C3, E = g:GetService("Lighting"), roblox.Color3, roblox.Enum
 L.Technology, L.GlobalShadows, L.Brightness, L.ClockTime, L.GeographicLatitude = E.Technology.Future, true, 1.9, 13.6, 24
 L.Ambient, L.OutdoorAmbient, L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale = C3.fromRGB(92, 104, 150), C3.fromRGB(112, 128, 184), .15, .1
-g:GetService("Workspace").FallenPartsDestroyHeight = -5000
+g:GetService("Workspace").FallenPartsDestroyHeight = -50000
 L.ShadowSoftness, L.ColorShift_Top = .08, C3.fromRGB(0, 0, 0)
 L.ExposureCompensation = -.1
 local grade = roblox.Instance.new("ColorCorrectionEffect"); grade.Saturation, grade.Contrast, grade.Brightness, grade.Parent = .12, .12, 0, L
@@ -38,9 +38,9 @@ for n in S.CAST do people[n] = S.plainRig(n) end
 local stage = S.build(roblox.Instance.new("Folder"), people, store)
 local function nums(cf) return { cf:GetComponents() } end
 local function dump(t)
-	local cam = S.update(t)
-	local all = { S.kid, S.judge, S.sleeper }
-	for _, a in S.crowd do table.insert(all, a) end
+	local cam, fov = S.update(t)
+	local all = S.everyone or { S.kid, S.judge, S.sleeper }
+	for _, a in S.crowd do if not S.everyone then table.insert(all, a) end end
 	for _, a in all do       -- work out where the joints put each limb
 		local todo = {}
 		for _, d in a.model:GetDescendants() do if d.ClassName == "Motor6D" or d.ClassName == "Weld" then table.insert(todo, d) end end
@@ -49,13 +49,13 @@ local function dump(t)
 	end
 	local parts = {}
 	for _, p in stage:GetDescendants() do
-		if p:IsA("BasePart") and p.CFrame.Position.Y > -399 and p.Transparency < 1 then
+		if p:IsA("BasePart") and (p.CFrame.Position - cam.Position).Magnitude < 2500 and (p.Transparency < 1 or p.Name == "Writing") then
 			local q = { n = p.Name, cf = nums(p.CFrame), s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.Color.R, p.Color.G, p.Color.B }, a = p.Transparency, k = p.ClassName == "Part" and p.Shape.Name or p.ClassName, gui = {} }
 			local m = p:FindFirstChildWhichIsA("SpecialMesh"); if m then q.k = m.MeshType.Name end
 			local fd = p.Name == "Head" and p:FindFirstChildWhichIsA("Decal"); if fd then q.face = fd.Texture:match("%d+") end
 			local gui = p:FindFirstChildWhichIsA("SurfaceGui")
-			if gui then for _, f in gui:GetDescendants() do
-				if f.ClassName == "TextLabel" then q.text = f.Text; q.ink = { f.TextColor3.R, f.TextColor3.G, f.TextColor3.B }
+			if gui and gui.Enabled then for _, f in gui:GetDescendants() do
+				if f.ClassName == "TextLabel" then q.text = f.MaxVisibleGraphemes and f.MaxVisibleGraphemes >= 0 and f.Text:sub(1, f.MaxVisibleGraphemes) or f.Text; q.ink = { f.TextColor3.R, f.TextColor3.G, f.TextColor3.B }
 				elseif f.ClassName == "Frame" and f.BackgroundTransparency < 1 and f.Visible and (f.Parent.ClassName ~= "Frame" or f.Parent.Visible) then
 					table.insert(q.gui, { f.Position.X.Scale, f.Position.Y.Scale, f.Size.X.Scale, f.Size.Y.Scale, f.Rotation, f.BackgroundColor3.R, f.BackgroundColor3.G, f.BackgroundColor3.B, f.ZIndex }) end
 			end end
@@ -64,11 +64,13 @@ local function dump(t)
 			table.insert(parts, q)
 		end
 	end
-	return { t = t, cam = nums(cam), cap = (S.caption(t)), parts = parts }
+	return { t = t, cam = nums(cam), fov = fov or S.FOV, cap = (S.caption(t)), parts = parts }
 end
 local frames = {}
 local movie = process.args[4]       -- a folder: also write every moment at 12 pictures a second
 if movie then for i = 0, S.LENGTH * 12 - 1 do fs.writeFile(string.format("%s/%04d.json", movie, i), serde.encode("json", { dump(i / 12) })) end end
+local at = tonumber(process.env.AT or "")          -- how far into every shot to look
+if at then for i, a in S.STARTS do S.LOOK[i] = a + ((S.STARTS[i + 1] or S.LENGTH) - a) * at end end
 for _, t in S.LOOK do table.insert(frames, dump(t)) end
 for i = 0, S.LENGTH * 20 do S.update(i / 20.01); S.caption(i / 20) end
 fs.writeFile(prev, serde.encode("json", frames))

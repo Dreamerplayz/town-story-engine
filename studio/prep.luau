@@ -5,6 +5,9 @@ local V, CF, C3 = roblox.Vector3.new, roblox.CFrame.new, roblox.Color3
 local LIST = {
 	{ "tudor", 2652184184, .62, 0, 1.35 }, { "cream", 10834246457, .42, 0, 1.15 }, { "stone", 13265875840, .44, 0, 1.3 }, { "cottage", 9532733400, .46, 0, 1.2 }, { "teal", 11883289727, .95, 0, 1.2 },
 	{ "stall", 137604415182055, .62, 0, 1.1 }, { "lantern", 75448664979272, 1.05, 0, 1.2 }, { "flags", 114328121653426, 1.5, 0, 1.2 }, { "nightstand", 230308375, 30, 0, 1.2 }, { "broom", 12989682013, 1.35, 0, 1.35 }, { "barrel", 11090194940, .62, 0, 1.3 },
+	-- "h12" means: make it 12 studs tall
+	{ "chips", 2472105778, "h46", 0, 1 }, { "gum", 1242176621, "h40", 0, 1 }, { "soda", 109029950873008, "h42", 0, 1 }, { "candybar", 39260999, "h12", 0, 1 }, { "cookie", 2623531347, "h9", 0, 1.1 },
+	{ "piggy", 92080015426979, "h70", 0, 1.1 }, { "coin", 1564608051, "h14", 0, 1.1 }, { "popcorn", 1369486824, "h1.7", 0, 1 }, { "bulb", 16336184568, "h16", 0, 1 }, { "desk", 17113476226, "h2.6", 0, 1.2 },
 }
 -- repaint: from this colour, to that one (bright red roofs, cream and teal walls)
 local PAINT = {
@@ -14,7 +17,10 @@ local PAINT = {
 	cream = { { 255, 255, 203, 224, 212, 176 }, { 104, 75, 58, 176, 62, 44 } },
 	teal = { { 209, 112, 49, 62, 146, 156 }, { 139, 227, 255, 206, 214, 214 } },
 }
-local SKIP = { "LuaSourceContainer", "Camera", "ValueBase", "RemoteEvent", "RemoteFunction", "BindableEvent", "Sound", "JointInstance", "Smoke", "Fire", "Light", "ParticleEmitter", "ClickDetector", "ProximityPrompt", "Constraint", "BodyMover", "TouchTransmitter", "Humanoid" }
+local FIX = {
+	gum = { V(80, 32, 110), V(24, 40, 17.6), 0 }, candybar = { V(32, 47, 73), V(40, 12, 12), 0 }, chips = { V(19, 23, 13), V(34, 46, 18), 0, true },
+}
+local SKIP = { "LuaSourceContainer", "Camera", "ValueBase", "RemoteEvent", "RemoteFunction", "BindableEvent", "Sound", "JointInstance", "Smoke", "Fire", "Light", "ParticleEmitter", "ClickDetector", "ProximityPrompt", "Constraint", "BodyMover", "TouchTransmitter", "Humanoid", "Folder", "ProceduralModel" }
 for _, l in LIST do
 	local name, id, k, turn, boost = table.unpack(l)
 	local tops = roblox.deserializeModel(fs.readFile(process.args[1] .. "/" .. string.format("%d", id) .. ".bin"))
@@ -32,6 +38,7 @@ for _, l in LIST do
 		local c, h = rot * p.CFrame, p.Size / 2
 		for x = -1, 1, 2 do for y = -1, 1, 2 do for z = -1, 1, 2 do local q = (c * CF(h.X * x, h.Y * y, h.Z * z)).Position; lo, hi = lo:Min(q), hi:Max(q) end end end
 	end
+	if type(k) == "string" then k = tonumber(k:sub(2)) / (hi.Y - lo.Y) end
 	local base = V((lo.X + hi.X) / 2, lo.Y, (lo.Z + hi.Z) / 2)
 	for _, p in parts do
 		local c = rot * p.CFrame
@@ -48,6 +55,8 @@ for _, l in LIST do
 		end
 		p.Parent = m
 	end
+	local fix = FIX[name]                 -- meshes whose real shape differs from their block
+	if fix then local p = parts[1]; p.Size = fix[2]; p.CFrame = CF(0, fix[2].Y / 2, 0) * roblox.CFrame.Angles(0, fix[3], 0); local x = p:FindFirstChildWhichIsA("SpecialMesh"); x.Scale = fix[1]; x.Offset = V(0, 0, 0); if fix[4] then x.TextureId = "" end end
 	for _, d in m:GetDescendants() do assert(not d:IsA("LuaSourceContainer"), "script left in " .. name) end
 	fs.writeFile("models/" .. name .. ".rbxm", roblox.serializeModel({ m }))
 	print(name, #parts, "parts, size", (hi - lo) * k, gone, "scripts removed")
