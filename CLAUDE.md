@@ -80,3 +80,11 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 - Never use the bacon hair or the old default hairs (63690008, 376548738, 62724852).
 - Modern look: modern clothes, hair and buildings. Pick hair that leaves both eyes clear.
 - `studio/cast/`: `dress.py` + `look.py` draw everybody in their real items, to check before sending (they still point at a scratch folder).
+
+## Faces for the NEXT story (the user's pick, Dec 2026)
+The user sent a sheet of 33 faces from Roblox shorts and wants that style from the next story on (not the vending machine one, unless they ask).
+- Style: thick black lines, big tall oval eyes, heavy moving eyebrows, big simple mouths, red tongue inside open mouths.
+- Moods wanted: sad frown, laugh (^ ^ eyes), unsure (flat mouth), shocked (white eyes with outline), scared, happy open mouth, scream, sad with blush, crying (blue tears), white-eyed sad, yell and rage (white eyes, huge mouth, slanted brows), wobbly "m" mouth (sorry), talking, wink, smile, surprised, meh (small o), smirk, smug, worried with tears, angry o.
+- First look for matching ones on Roblox. Draw any that are missing in the same style; the user then uploads those to Roblox as decals and sends the ids.
+- One set of mouths per mood, so characters can talk while staying angry, sad and so on.
+
