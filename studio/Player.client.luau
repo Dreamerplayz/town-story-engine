@@ -27,8 +27,8 @@ end
 local under, underLine = label(.742, .06, true)
 local caption, line = label(.742, .06)
 local shine = Instance.new("UIGradient")      -- white light sliding over light blue letters
-local BLUE, WHITE = Color3.fromRGB(132, 194, 246), Color3.fromRGB(240, 248, 255)
-shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, BLUE), ColorSequenceKeypoint.new(.32, BLUE), ColorSequenceKeypoint.new(.5, WHITE), ColorSequenceKeypoint.new(.68, BLUE), ColorSequenceKeypoint.new(1, BLUE) })
+local BLUE, WHITE = Color3.fromRGB(116, 186, 250), Color3.fromRGB(246, 250, 255)
+shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, BLUE), ColorSequenceKeypoint.new(.38, BLUE), ColorSequenceKeypoint.new(.5, WHITE), ColorSequenceKeypoint.new(.62, BLUE), ColorSequenceKeypoint.new(1, BLUE) })
 shine.Parent = caption
 local big, bigLine = label(.45, .12)
 
@@ -59,9 +59,14 @@ Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	t = math.clamp(t, 0, Scene.LENGTH - .001)
 	cam.CameraType, cam.FieldOfView, cam.CFrame = Enum.CameraType.Scriptable, Scene.FOV, Scene.update(t)
 	local h = frame.AbsoluteSize.Y
-	caption.TextSize, under.TextSize, big.TextSize = h * .037, h * .037, h * .06
-	line.Thickness, underLine.Thickness, bigLine.Thickness = h * .0042, h * .0042, h * .005
+	big.TextSize = h * .06
+	line.Thickness, underLine.Thickness, bigLine.Thickness = h * .0055, h * .0055, h * .005
 	caption.Text = big.Text == "" and Scene.caption(t) or ""
 	under.Text = caption.Text
-	shine.Offset = Vector2.new(math.sin(t * 5) * .32, 0)
+	local size = h * .047
+	caption.TextSize = size
+	if caption.TextBounds.X > frame.AbsoluteSize.X * .95 then size *= frame.AbsoluteSize.X * .95 / caption.TextBounds.X end      -- long ones shrink to fit
+	caption.TextSize, under.TextSize = size, size
+	local half = caption.TextBounds.X / math.max(1, caption.AbsoluteSize.X) / 2
+	shine.Offset = Vector2.new(math.sin(t * 4.2) * half * .8, 0)
 end)

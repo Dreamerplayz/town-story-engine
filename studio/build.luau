@@ -14,12 +14,13 @@ local sp = roblox.Instance.new("StarterPlayerScripts"); sp.Parent = g:GetService
 add("LocalScript", "Film", src["Player.client.luau"], sp)
 g:GetService("Players").CharacterAutoLoads = false
 local L, C3, E = g:GetService("Lighting"), roblox.Color3, roblox.Enum
-L.Technology, L.GlobalShadows, L.Brightness, L.ClockTime, L.GeographicLatitude = E.Technology.Future, true, 3.2, 13.6, 24
-L.Ambient, L.OutdoorAmbient, L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale = C3.fromRGB(92, 104, 150), C3.fromRGB(112, 128, 184), .2, .2
+L.Technology, L.GlobalShadows, L.Brightness, L.ClockTime, L.GeographicLatitude = E.Technology.Future, true, 1.9, 13.6, 24
+L.Ambient, L.OutdoorAmbient, L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale = C3.fromRGB(92, 104, 150), C3.fromRGB(112, 128, 184), .15, .1
 g:GetService("Workspace").FallenPartsDestroyHeight = -5000
-L.ShadowSoftness, L.ColorShift_Top = .08, C3.fromRGB(255, 240, 214)
-local grade = roblox.Instance.new("ColorCorrectionEffect"); grade.Saturation, grade.Contrast, grade.Brightness, grade.Parent = .22, .14, .02, L
-local bloom = roblox.Instance.new("BloomEffect"); bloom.Intensity, bloom.Size, bloom.Threshold, bloom.Parent = .25, 20, 2.2, L
+L.ShadowSoftness, L.ColorShift_Top = .08, C3.fromRGB(0, 0, 0)
+L.ExposureCompensation = -.1
+local grade = roblox.Instance.new("ColorCorrectionEffect"); grade.Saturation, grade.Contrast, grade.Brightness, grade.Parent = .12, .12, 0, L
+local bloom = roblox.Instance.new("BloomEffect"); bloom.Intensity, bloom.Size, bloom.Threshold, bloom.Parent = .1, 16, 3, L
 g:GetService("Workspace").StreamingEnabled = false
 fs.writeFile(out, roblox.serializePlace(g))
 local back = roblox.deserializePlace(fs.readFile(out))

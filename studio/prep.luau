@@ -4,7 +4,15 @@ local V, CF, C3 = roblox.Vector3.new, roblox.CFrame.new, roblox.Color3
 -- name, store id, scale, turn (degrees), colour boost
 local LIST = {
 	{ "tudor", 2652184184, .62, 0, 1.35 }, { "cream", 10834246457, .42, 0, 1.15 }, { "stone", 13265875840, .44, 0, 1.3 }, { "cottage", 9532733400, .46, 0, 1.2 }, { "teal", 11883289727, .95, 0, 1.2 },
-	{ "stall", 137604415182055, .62, 0, 1.1 }, { "lantern", 75448664979272, 1.05, 0, 1.2 }, { "flags", 114328121653426, 1.9, 0, 1.2 }, { "nightstand", 230308375, 30, 0, 1.2 }, { "broom", 12989682013, 1.15, 0, 1 }, { "barrel", 11090194940, .62, 0, 1.3 },
+	{ "stall", 137604415182055, .62, 0, 1.1 }, { "lantern", 75448664979272, 1.05, 0, 1.2 }, { "flags", 114328121653426, 1.5, 0, 1.2 }, { "nightstand", 230308375, 30, 0, 1.2 }, { "broom", 12989682013, 1.35, 0, 1.35 }, { "barrel", 11090194940, .62, 0, 1.3 },
+}
+-- repaint: from this colour, to that one (bright red roofs, cream and teal walls)
+local PAINT = {
+	tudor = { { 255, 255, 255, 232, 200, 142 }, { 235, 126, 55, 206, 40, 46 }, { 228, 181, 92, 232, 200, 142 }, { 220, 218, 223, 74, 92, 134 }, { 160, 77, 0, 142, 70, 30 } },
+	stone = { { 255, 255, 230, 222, 208, 184 }, { 204, 95, 40, 206, 40, 46 } },
+	cottage = { { 255, 255, 235, 220, 204, 172 }, { 255, 154, 136, 206, 40, 46 } },
+	cream = { { 255, 255, 203, 224, 212, 176 }, { 104, 75, 58, 176, 62, 44 } },
+	teal = { { 209, 112, 49, 62, 146, 156 }, { 139, 227, 255, 206, 214, 214 } },
 }
 local SKIP = { "LuaSourceContainer", "Camera", "ValueBase", "RemoteEvent", "RemoteFunction", "BindableEvent", "Sound", "JointInstance", "Smoke", "Fire", "Light", "ParticleEmitter", "ClickDetector", "ProximityPrompt", "Constraint", "BodyMover", "TouchTransmitter", "Humanoid" }
 for _, l in LIST do
@@ -35,6 +43,9 @@ for _, l in LIST do
 		local mean = (r + g + b) / 3
 		local function f(v) return math.clamp((mean + (v - mean) * 1.25) * boost, 0, 1) end
 		p.Color = C3.new(f(r), f(g), f(b))
+		for _, q in PAINT[name] or {} do
+			if math.abs(p.Color.R * 255 - q[1]) + math.abs(p.Color.G * 255 - q[2]) + math.abs(p.Color.B * 255 - q[3]) < 9 then p.Color = C3.fromRGB(q[4], q[5], q[6]); break end
+		end
 		p.Parent = m
 	end
 	for _, d in m:GetDescendants() do assert(not d:IsA("LuaSourceContainer"), "script left in " .. name) end

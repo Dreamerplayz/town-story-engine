@@ -9,7 +9,7 @@ S.FACES = {
 	oh = 7317691, flat = 8560915, smile = 144080495, scared = 258192246, yell = 405704879, laugh = 226216895, angry = 20418518, worried = 629933140,
 	grumpy = 66329524, frown = 7131857, sleep = 20010294, talk = 26619042, annoyed = 13038247, stare = 15637705,
 }
-local PALE, TAN, BROWN, GREY = RGB(255, 222, 190), RGB(240, 200, 140), RGB(120, 72, 44), RGB(224, 220, 224)
+local PALE, TAN, BROWN, GREY = RGB(240, 200, 166), RGB(214, 170, 116), RGB(104, 62, 38), RGB(204, 196, 198)
 -- shirts, pants, hair and scarves: Roblox catalogue ids
 S.CAST = {
 	Kid = { hair = 376548738, neck = 8091829338, shirt = 336332099, pants = 80655060409729, skin = PALE, c = { RGB(128, 122, 112), RGB(22, 20, 22), RGB(120, 52, 26) } },
@@ -46,7 +46,7 @@ local BALL, CYL = Enum.PartType.Ball, Enum.PartType.Cylinder
 local UPRIGHT = ANG(0, 0, rad(90))          -- stands a cylinder up
 local function round(p) local m = Instance.new("SpecialMesh"); m.MeshType = Enum.MeshType.Sphere; m.Parent = p; return p end
 local HUB = -170                              -- the middle of the fan; the plaza is at 0 and the blade's tip at 38
-local WOODC = RGB(140, 62, 36)
+local WOODC = RGB(104, 50, 38)
 
 local function town(root, models)
 	local function put(name, cf)              -- a cleaned store model
@@ -58,17 +58,17 @@ local function town(root, models)
 	-- the blade
 	part(root, "Blade", V(64, 6, 176), CF(0, -3, -82), WOODC, Enum.Material.WoodPlanks)
 	part(root, "BladeTip", V(6, 64, 64), CF(0, -3, 6) * UPRIGHT, WOODC, Enum.Material.WoodPlanks, CYL)
-	part(root, "Edge", V(5.6, 65.4, 65.4), CF(0, -3.4, 6) * UPRIGHT, RGB(110, 46, 28), Enum.Material.Wood, CYL)
+	part(root, "Edge", V(5.6, 65.4, 65.4), CF(0, -3.4, 6) * UPRIGHT, RGB(84, 40, 30), Enum.Material.Wood, CYL)
 	for k = 1, 3 do
 		local b = CF(0, 0, HUB) * ANG(0, rad(k * 90), 0)
 		part(root, "OtherBlade", V(64, 6, 170), b * CF(0, -3, 88), WOODC, Enum.Material.WoodPlanks)
 		part(root, "OtherTip", V(6, 64, 64), b * CF(0, -3, 173) * UPRIGHT, WOODC, Enum.Material.WoodPlanks, CYL)
 	end
-	local cobble = RGB(150, 172, 226)
+	local cobble = RGB(96, 110, 156)
 	part(root, "Plaza", V(.3, 47, 47), CF(0, .05, -6) * UPRIGHT, cobble, Enum.Material.Cobblestone, CYL)
 	part(root, "Street", V(17, .28, 130), CF(0, .03, -88), cobble, Enum.Material.Cobblestone)
 	-- the lamp is our sun
-	part(root, "Lamp", V(76, 76, 76), CF(0, -4, HUB), RGB(255, 250, 240), Enum.Material.Neon, BALL)
+	part(root, "Lamp", V(76, 76, 76), CF(0, -4, HUB), RGB(214, 214, 212), Enum.Material.Neon, BALL)
 	part(root, "Motor", V(24, 104, 104), CF(0, 42, HUB) * UPRIGHT, RGB(30, 44, 88), nil, CYL)
 	part(root, "MotorTop", V(16, 74, 74), CF(0, 61, HUB) * UPRIGHT, RGB(120, 146, 186), nil, CYL)
 	part(root, "Rod", V(150, 24, 24), CF(0, 140, HUB) * UPRIGHT, RGB(120, 146, 186), nil, CYL)
@@ -76,16 +76,16 @@ local function town(root, models)
 	for i = 0, 26 do part(root, "Chain", V(2.6, 2.6, 2.6), CF(0, -46 - i * 3.4, HUB), RGB(130, 140, 160), nil, BALL) end
 	part(root, "Pull", V(9, 9, 9), CF(0, -140, HUB), RGB(240, 40, 44), nil, BALL)
 	-- houses down both sides of the street, doors toward it
-	local L, R = { "tudor", "teal", "cream", "cottage", "stone", "cream" }, { "cream", "cottage", "teal", "tudor", "cream", "stone" }
-	local zl, zr = -27, -33
+	local L, R = { "stone", "teal", "cream", "cottage", "tudor", "cream" }, { "tudor", "cream", "teal", "cottage", "cream", "stone" }
+	local zl, zr = -29, -27
 	for i = 1, 6 do
 		put(L[i], CF(-21, 0, zl) * ANG(0, rad(L[i] == "teal" and 180 or 90), 0)); zl -= (L[i] == "teal" or L[i] == "stone") and 21 or 19
 		put(R[i], CF(21, 0, zr) * ANG(0, rad(R[i] == "teal" and 0 or -90), 0)); zr -= (R[i] == "teal" or R[i] == "stone") and 21 or 19
 	end
-	put("stall", CF(21, 0, -10) * ANG(0, rad(-70), 0))
+	put("stall", CF(-20.5, 0, -8) * ANG(0, rad(70), 0))
 	for i = 0, 3 do for side = -1, 1, 2 do put("lantern", CF(side * 9.4, 0, -30 - i * 24) * ANG(0, side > 0 and 0 or rad(180), 0)) end end
-	for i = 0, 4 do put("flags", CF(0, -7, -25 - i * 15)) end
-	put("barrel", CF(-20, 0, -12)); put("barrel", CF(-17.4, 0, -14.4)); put("barrel", CF(-20.6, 0, -9))
+	for i = 0, 4 do put("flags", CF(0, -1.5, -34 - i * 14)) end
+	put("barrel", CF(19, 0, -13)); put("barrel", CF(16.6, 0, -14.6)); put("barrel", CF(20.4, 0, -10))
 	for i = -9, 9 do                          -- a little white fence round the tip, with a gap at the end
 		local a = rad(i * 9.4)
 		if math.abs(i) > 2 then
@@ -98,10 +98,10 @@ local function town(root, models)
 	for _, d in { { -7.4, 27.6, 1 }, { -4.6, 31, .8 }, { 9.5, 31, .8 }, { -14, 22, .7 }, { 15, 25, .7 } } do      -- dust bunnies
 		local rng = Random.new(3)
 		local at = CF(d[1], 1.2 * d[3], d[2])
-		round(part(root, "Dust", V(3.6, 2.5, 3.6) * d[3], at, RGB(124, 132, 168)))
+		round(part(root, "Dust", V(3.6, 2.5, 3.6) * d[3], at, RGB(84, 92, 124)))
 		for _ = 1, 110 do
 			local c = at * ANG(rng:NextNumber(-3.1, 3.1), rng:NextNumber(-3.1, 3.1), 0)
-			part(root, "Fluff", V(.11, .11, rng:NextNumber(.9, 1.9)) * d[3], c * CF(0, 0, -1.45 * d[3]) * ANG(rng:NextNumber(-1.2, 1.2), rng:NextNumber(-1.2, 1.2), 0), RGB(164 + rng:NextInteger(-22, 28), 170 + rng:NextInteger(-22, 28), 206))
+			part(root, "Fluff", V(.11, .11, rng:NextNumber(.9, 1.9)) * d[3], c * CF(0, 0, -1.45 * d[3]) * ANG(rng:NextNumber(-1.2, 1.2), rng:NextNumber(-1.2, 1.2), 0), RGB(120 + rng:NextInteger(-18, 26), 126 + rng:NextInteger(-18, 26), 162))
 		end
 	end
 end
@@ -109,17 +109,26 @@ end
 -- the giant bedroom. It turns round the fan, so every piece remembers its place in the room.
 local function bedroom(root)
 	S.room, S.front = {}, {}
+	local function glow(p, color)            -- shows its exact colour, whatever the light does
+		for _, face in p.Size.X < 5 and { "Left", "Right" } or p.Size.Y < 5 and { "Top", "Bottom" } or { "Front", "Back" } do
+			local g = Instance.new("SurfaceGui")
+			g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.MaxDistance = Enum.NormalId[face], Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(64, 64), 0, 0
+			local f = Instance.new("Frame"); f.Size, f.BackgroundColor3, f.BorderSizePixel, f.Parent = UDim2.fromScale(1, 1), color, 0, g
+			g.Parent = p
+		end
+		return p
+	end
 	local function r(name, size, cf, color, material, shape) local p = part(root, name, size, cf, color, material, shape); p.CastShadow = false; table.insert(S.room, { p, cf }); return p end
 	local H, LOW, TOP = 300, -210, 92
 	local mid, high = (LOW + TOP) / 2, TOP - LOW
-	r("Floor", V(620, 4, 620), CF(0, LOW, 0), RGB(112, 62, 46), Enum.Material.WoodPlanks)
-	r("Ceiling", V(620, 4, 620), CF(0, 150, 0), RGB(96, 148, 226), Enum.Material.Neon)
+	r("Floor", V(620, 4, 620), CF(0, LOW, 0), RGB(88, 48, 38), Enum.Material.WoodPlanks)
+	glow(r("Ceiling", V(620, 4, 620), CF(0, 150, 0), RGB(96, 148, 226)), RGB(100, 150, 222))
 	for i = 1, 22 do
 		local a, d = i * 2.4, 60 + (i * 53) % 210
 		for k = -1, 1 do round(r("Cloud", V(k == 0 and 34 or 22, 2, k == 0 and 16 or 11), CF(cos(a) * d + k * 13, 146, sin(a) * d), RGB(220, 240, 255), Enum.Material.Neon)) end
 	end
-	r("WallBack", V(604, high, 4), CF(0, mid, -H), RGB(238, 158, 204))
-	table.insert(S.front, r("WallFront", V(604, high, 4), CF(0, mid, H), RGB(44, 112, 208)))
+	r("WallBack", V(604, high, 4), CF(0, mid, -H), RGB(222, 134, 182))
+	table.insert(S.front, r("WallFront", V(604, high, 4), CF(0, mid, H), RGB(34, 92, 178)))
 	for i = 0, 19 do                          -- striped walls: blue with the window, and orange
 		local z = -285 + i * 30
 		local c = i % 2 == 0 and RGB(20, 126, 178) or RGB(34, 152, 204)
@@ -128,25 +137,25 @@ local function bedroom(root)
 		else r("WallR", V(4, high, 30), CF(H, mid, z), c) end
 		r("WallL", V(4, high, 30), CF(-H, mid, z), i % 2 == 0 and RGB(222, 84, 44) or RGB(204, 68, 38))
 	end
-	r("Glass", V(2, 124, 240), CF(H + 1, -29, 0), RGB(0, 170, 255), Enum.Material.Neon)
+	glow(r("Glass", V(2, 124, 240), CF(H + 1, -29, 0), RGB(0, 160, 250)), RGB(0, 164, 255))
 	for _, w in { { V(8, 10, 252), CF(H - 1, 34, 0) }, { V(8, 10, 252), CF(H - 1, -92, 0) }, { V(8, 126, 9), CF(H - 1, -29, 0) }, { V(8, 126, 9), CF(H - 1, -29, 122) }, { V(8, 126, 9), CF(H - 1, -29, -122) }, { V(7, 7, 250), CF(H - 1, -46, 0) } } do r("Frame", w[1], w[2], RGB(150, 164, 208)) end
 	r("CurtainRod", V(6, 6, 330), CF(H - 8, 52, 0), RGB(18, 26, 60))
 	for side = -1, 1, 2 do for k = 0, 5 do r("Curtain", V(5, 150, 7), CF(H - 9 - (k % 2) * 3, -24, side * (128 + k * 7)), RGB(206, 220, 246)) end end
-	for _, w in { { V(612, 16, 10), CF(0, TOP, -H) }, { V(10, 16, 612), CF(H, TOP, 0) }, { V(10, 16, 612), CF(-H, TOP, 0) }, { V(612, 14, 8), CF(0, LOW + 8, -H) }, { V(8, 14, 612), CF(H, LOW + 8, 0) } } do r("Trim", w[1], w[2], RGB(206, 226, 252)) end
-	table.insert(S.front, r("Trim", V(612, 16, 10), CF(0, TOP, H), RGB(206, 226, 252)))
-	for _, w in { { V(604, 60, 3), CF(0, 122, -H - 3) }, { V(3, 60, 604), CF(H + 3, 122, 0) }, { V(3, 60, 604), CF(-H - 3, 122, 0) } } do r("Sky", w[1], w[2], RGB(96, 148, 226), Enum.Material.Neon) end
-	table.insert(S.front, r("Sky", V(604, 60, 3), CF(0, 122, H + 3), RGB(96, 148, 226), Enum.Material.Neon))
+	for _, w in { { V(612, 16, 10), CF(0, TOP, -H) }, { V(10, 16, 612), CF(H, TOP, 0) }, { V(10, 16, 612), CF(-H, TOP, 0) }, { V(612, 14, 8), CF(0, LOW + 8, -H) }, { V(8, 14, 612), CF(H, LOW + 8, 0) } } do r("Trim", w[1], w[2], RGB(178, 198, 230)) end
+	table.insert(S.front, r("Trim", V(612, 16, 10), CF(0, TOP, H), RGB(178, 198, 230)))
+	for _, w in { { V(604, 60, 3), CF(0, 122, -H - 3) }, { V(3, 60, 604), CF(H + 3, 122, 0) }, { V(3, 60, 604), CF(-H - 3, 122, 0) } } do glow(r("Sky", w[1], w[2], RGB(96, 148, 226)), RGB(100, 150, 222)) end
+	S.frontSky = glow(r("Sky", V(604, 60, 3), CF(0, 122, H + 3), RGB(96, 148, 226)), RGB(100, 150, 222)); table.insert(S.front, S.frontSky)
 	-- the bed
 	local X = -100
-	r("Headboard", V(230, 130, 14), CF(X, -106, -290), RGB(78, 48, 42), Enum.Material.Wood)
-	r("HeadboardTop", V(240, 14, 20), CF(X, -40, -290), RGB(96, 60, 50), Enum.Material.Wood)
-	for k = -1, 1 do r("HeadboardPanel", V(62, 78, 4), CF(X + k * 72, -92, -282), RGB(98, 62, 54), Enum.Material.Wood) end
-	r("Mattress", V(204, 60, 330), CF(X, -172, -120), RGB(236, 244, 255))
-	r("Pillow", V(172, 34, 74), CF(X, -128, -246) * ANG(rad(28), 0, 0), RGB(206, 226, 255))
-	for k = -2, 1 do r("Quilt", V(48, 34, 52), CF(X + 25 + k * 50, -134, -182), RGB(56, 176, 218)) end
-	r("SheetRoll", V(214, 32, 32), CF(X, -128, -146), RGB(226, 238, 255), nil, CYL)
-	r("Blanket", V(212, 66, 230), CF(X, -160, -34), RGB(0, 98, 232))
-	round(r("BlanketTop", V(236, 74, 262), CF(X, -140, -30), RGB(0, 98, 232)))
+	r("Headboard", V(230, 104, 14), CF(X, -122, -290), RGB(78, 48, 42), Enum.Material.Wood)
+	r("HeadboardTop", V(240, 12, 20), CF(X, -66, -290), RGB(96, 60, 50), Enum.Material.Wood)
+	for k = -1, 1 do r("HeadboardPanel", V(62, 60, 4), CF(X + k * 72, -104, -282), RGB(98, 62, 54), Enum.Material.Wood) end
+	r("Mattress", V(204, 60, 330), CF(X, -172, -120), RGB(196, 208, 232))
+	r("Pillow", V(172, 34, 74), CF(X, -128, -246) * ANG(rad(28), 0, 0), RGB(176, 198, 236))
+	for k = -2, 1 do r("Quilt", V(48, 34, 52), CF(X + 25 + k * 50, -134, -182), RGB(40, 150, 196)) end
+	r("SheetRoll", V(214, 32, 32), CF(X, -128, -146), RGB(200, 212, 236), nil, CYL)
+	r("Blanket", V(212, 66, 230), CF(X, -160, -34), RGB(0, 80, 204))
+	round(r("BlanketTop", V(236, 74, 262), CF(X, -140, -30), RGB(0, 80, 204)))
 	r("Table", V(70, 78, 62), CF(X + 156, LOW + 48, -262), RGB(240, 132, 26)); r("TableTop", V(76, 6, 66), CF(X + 156, LOW + 88, -262), RGB(250, 150, 44))
 	r("Rug", V(3, 220, 220), CF(170, LOW + 4, -20) * UPRIGHT, RGB(250, 250, 255), nil, CYL); r("Rug", V(4, 184, 184), CF(170, LOW + 4, -20) * UPRIGHT, RGB(226, 70, 110), nil, CYL)
 	S.sleeperAt = CF(X, -156, -178) * ANG(rad(-52), 0, 0) * ANG(0, rad(180), 0)
@@ -220,12 +229,12 @@ function S.build(parent, actors, models)
 	-- things people hold
 	S.broom = models.broom and models.broom:Clone(); S.broomParts = {}
 	if S.broom then for _, d in S.broom:GetDescendants() do if d:IsA("BasePart") then table.insert(S.broomParts, { d, d.CFrame }) end end; S.broom.Parent = root end
-	S.band = part(root, "BroomBand", V(1.15, .55, .75), CF(), RGB(226, 34, 38))
+	S.band = part(root, "BroomBand", V(1.35, .6, .86), CF(), RGB(204, 24, 30))
 	S.bowl, S.soup = part(root, "Bowl", V(1.1, 1.8, 1.8), CF(), RGB(20, 112, 226), nil, CYL), part(root, "Soup", V(.1, 1.5, 1.5), CF(), RGB(240, 92, 40), nil, CYL)
 	S.tail = {}
-	for i = 1, 7 do S.tail[i] = part(root, "ScarfTail", V(.75, .62, .12), CF(), i % 2 == 0 and RGB(250, 248, 246) or RGB(232, 26, 34), Enum.Material.Fabric) end
+	for i = 1, 7 do S.tail[i] = part(root, "ScarfTail", V(.75, .62, .12), CF(), i % 2 == 0 and RGB(226, 224, 222) or RGB(214, 18, 26)) end
 	S.motes, S.crumbs = {}, {}
-	for i = 1, 60 do local d = i % 8 == 0 and .3 or .12; S.motes[i] = part(root, "Mote", V(d, d, d), CF(), RGB(236, 242, 255), Enum.Material.Neon, BALL); S.motes[i].CastShadow = false end
+	for i = 1, 60 do local d = i % 8 == 0 and .2 or .09; S.motes[i] = part(root, "Mote", V(d, d, d), CF(), RGB(236, 242, 255), Enum.Material.Neon, BALL); S.motes[i].CastShadow = false end
 	for i = 1, 26 do S.crumbs[i] = part(root, "Crumb", V(.13, .13, .13), CF(), RGB(238, 206, 160)) end
 	root.Parent = parent
 	return root
@@ -269,8 +278,8 @@ function S.update(t)
 		end
 		judge = { at = V(-6, 0, mix(8, 12, u)), yaw = 180, face = "angry", ra = { 70, 0, -10 }, ll = { sin(t * 8) * 30, 0, 0 }, rl = { -sin(t * 8) * 30, 0, 0 } }
 		crumb = V(2.6 + s, .1, 28.2)
-		wind, turn, shift = V(1, .05, .1), mix(168, 176, u), V(0, 0, 70)
-		eye, look = V(mix(.5, 1.5, u), mix(21, 19.5, u), mix(51, 48, u)), V(mix(-.4, .4, u), 0, mix(26.5, 27.5, u))
+		wind, turn, shift = V(1, .05, .1), mix(104, 112, u), V(0, 50, 125)
+		eye, look = V(mix(.5, 1.5, u), mix(18.6, 17.4, u), mix(49.5, 47, u)), V(mix(-.4, .4, u), 0, mix(26.2, 27, u))
 	elseif shot == 2 then          -- far away: the fan, the bed and the giant
 		inRoom = true
 		turn = mix(62, 9, ease(t, 1.5, 3.7))
@@ -283,14 +292,14 @@ function S.update(t)
 		stand(1, .5, z - 3.6, 180, "angry", { lean = { -14, 0, 0 }, la = { 84 + 6 * s, 0, 2 }, ra = { 88 - 6 * s, 0, 2 }, ll = { 24 * s, 0, 0 }, rl = { -24 * s, 0, 0 }, head = { -4, 0, 0 } })
 		stand(2, -1.6, z - 8, 180, "grumpy", { la = { 80, 0, 0 } }); stand(3, 3, z - 7, 180, "angry")
 		wind, turn = V(.4, .2, 1), mix(84, 96, u)
-		eye, look = V(mix(-13.4, -12, u), 5.8, z + 1.2), V(0, 3.4, z - .9)
+		eye, look = V(mix(-11.4, -10.2, u), 5.4, z + .8), V(0, 3.6, z - 1)
 		broomCF = CF(-3.4, .5, 33) * ANG(rad(90), rad(60), 0)
 	elseif shot == 4 then          -- over their shoulders: him, and the giant asleep far below
 		local s = sin(t * 10)
 		kid = { at = V(0, 0, mix(32.4, 34.6, u)), yaw = 0, lean = { 12 + 6 * ease(t, 5.2, 5.9), 0, 4 * s }, head = { 4, 10 * s, 0 }, la = { 30 + 20 * s, 0, 58 + 18 * s }, ra = { 30 - 20 * s, 0, 58 - 18 * s }, ll = { -14 * s, 0, 0 }, rl = { 14 * s, 0, 0 }, face = "scared" }
 		for i, x in { -2.6, 1.5, -5.6, 4.8 } do stand(i + 1, x, mix(28.4, 30.6, u) - (i > 2 and 1 or 0), 180, "angry", { lean = { -12, 0, 0 }, la = { 86 + 6 * sin(t * 9 + i), 0, -4 }, ra = { 86 - 6 * sin(t * 9 + i), 0, -4 } }) end
-		wind, turn, shift = V(-1, .1, .2), 157, V(0, 44, 203)
-		eye, look = V(mix(1.4, .2, u), mix(11.5, 12.2, u), mix(18.4, 20, u)), V(0, mix(2.7, 3, u), 35)
+		wind, turn, shift = V(-1, .1, .2), 150.5, V(0, 40, 186)
+		eye, look = V(mix(.7, .1, u), mix(11.5, 12.2, u), mix(18.4, 20, u)), V(0, mix(2.7, 3, u), 35)
 		broomCF = CF(3.2, 3.4 + sin(t * 3) * .3, 35) * ANG(rad(70), t * 3, 0.6)
 	elseif shot == 5 then          -- on the box, telling everybody
 		local g = pop(t, 6.0, 6.3) - .7 * pop(t, 6.9, 7.1) + .75 * pop(t, 7.35, 7.6)
@@ -317,7 +326,7 @@ function S.update(t)
 		broomCF = CF(-2.7, 0, 33.2) * ANG(0, rad(20), rad(2 * sin(t * 2)))
 		stand(2, 5.6, 26.6, 168, "oh", { ra = { 100 + 8 * sin(t * 5), 0, 14 } }); stand(4, -5.4, 26.8, 192, "oh", { la = { 88 + 8 * sin(t * 6), 0, 14 } })
 		wind, turn = V(1, .1, .1), mix(-108, -76, u)
-		eye, look = V(mix(.6, 0, u), mix(6.6, 6.2, u), mix(12.5, 14, u)), V(0, mix(5.4, 5.9, u), 34)
+		eye, look = V(mix(.6, 0, u), mix(6.6, 6.2, u), mix(11, 12.4, u)), V(0, mix(5.4, 5.9, u), 34)
 	end
 
 	-- put everybody and everything in place
@@ -328,10 +337,11 @@ function S.update(t)
 	if inRoom then room = CF(0, 0, HUB) * ANG(0, rad(-turn), 0) else room = room * ANG(0, rad(turn), 0) end
 	for _, q in S.room do q[1].CFrame = room * q[2] end
 	for _, q in S.front do q.Transparency = inRoom and 1 or 0 end
+	for _, g in S.frontSky:GetChildren() do if g:IsA("SurfaceGui") then g.Enabled = not inRoom end end
 	S.sleeper.rootPart.CFrame = room * S.sleeperAt * CF(0, sin(t * 2) * 1.2, 0)
 	broomCF = broomCF or CF(AWAY)
 	for _, q in S.broomParts do q[1].CFrame = broomCF * q[2] end
-	S.band.CFrame = broomCF * CF(0, 1.55, 0)
+	S.band.CFrame = broomCF * CF(0, 1.85, 0)
 	bowlCF = bowlCF or CF(AWAY)
 	S.bowl.CFrame, S.soup.CFrame = bowlCF * UPRIGHT, bowlCF * CF(0, .52, 0) * UPRIGHT
 	local at, dir = (body * CF(0, 1, .55)).Position, wind.Unit
