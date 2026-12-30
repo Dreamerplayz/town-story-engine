@@ -1,6 +1,6 @@
 -- "The town in a vending machine". Every shot hangs on a spoken line (T), so a new voice moves the pictures by itself.
 S.FOV = 45
-S.VERSION = "Version 6"
+S.VERSION = "Version 7"
 S.CAST = {      -- everybody has their own hair and clothes; Kid is the mascot: yellow raincoat and frog hat
 	Kid = { hat = "124401168038606", shirt = 14919932951, pants = 16776413771, skin = PALE, c = { RGB(232, 184, 30), RGB(40, 62, 110), RGB(110, 180, 70) } },
 	Mayor = { hat = "163538941", shirt = 11442958768, pants = 71727134703037, skin = PALE, c = { RGB(26, 36, 84), RGB(24, 40, 90), RGB(16, 16, 18) } },
@@ -279,8 +279,9 @@ local SHOTS = {
 	{ 1, 0, function(t, u)
 		crowdAt(t, UPSET, 180, { "smile", "flat" })
 		A.girl = nil
-		A.cam(V(mix(70, 20, u), mix(10, 14, u), mix(760, 330, ease(u, 0, 1))), V(mix(18, 4, u), mix(-62, 14, u), 0))
-		A.focus = mix(700, 300, u)
+		local e = ease(u, 0, 1)      -- starts close with a wide lens: far away, Studio leaves things out
+		A.cam(V(mix(40, 20, e), mix(-6, 14, e), mix(410, 250, e)), V(mix(18, 4, e), mix(-58, 14, e), 0), mix(67, 50, e))
+		A.focus = mix(390, 240, e)
 	end },
 	-- 2  they push him to the edge
 	{ 2, 0, function(t, u)
