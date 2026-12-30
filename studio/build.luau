@@ -11,8 +11,11 @@ local sp = roblox.Instance.new("StarterPlayerScripts"); sp.Parent = g:GetService
 add("LocalScript", "Film", src["Player.client.luau"], sp)
 g:GetService("Players").CharacterAutoLoads = false
 local L, C3, E = g:GetService("Lighting"), roblox.Color3, roblox.Enum
-L.Technology, L.GlobalShadows, L.Brightness, L.ClockTime = E.Technology.Future, true, 1, 14
-L.Ambient, L.OutdoorAmbient, L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale = C3.fromRGB(128, 112, 98), C3.fromRGB(110, 100, 92), .3, .1
+L.Technology, L.GlobalShadows, L.Brightness, L.ClockTime, L.GeographicLatitude = E.Technology.Future, true, 3.2, 13.6, 24
+L.Ambient, L.OutdoorAmbient, L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale = C3.fromRGB(92, 104, 150), C3.fromRGB(112, 128, 184), .2, .2
+L.ShadowSoftness, L.ColorShift_Top = .08, C3.fromRGB(255, 240, 214)
+local grade = roblox.Instance.new("ColorCorrectionEffect"); grade.Saturation, grade.Contrast, grade.Brightness, grade.Parent = .22, .14, .02, L
+local bloom = roblox.Instance.new("BloomEffect"); bloom.Intensity, bloom.Size, bloom.Threshold, bloom.Parent = .25, 20, 2.2, L
 g:GetService("Workspace").StreamingEnabled = false
 fs.writeFile(out, roblox.serializePlace(g))
 local back = roblox.deserializePlace(fs.readFile(out))
@@ -54,7 +57,10 @@ local function dump(t)
 	return { t = t, cam = nums(cam), cap = (S.caption(t)), parts = parts }
 end
 local frames = {}
-for _, t in { .4, 3.4, 5.6, 7.2, 8.3, 9.7, 11.5, 13.4, 15.6 } do table.insert(frames, dump(t)) end
+local movie = process.args[3]       -- a folder: also write every moment at 12 pictures a second
+if movie then for i = 0, S.LENGTH * 12 - 1 do fs.writeFile(string.format("%s/%04d.json", movie, i), serde.encode("json", { dump(i / 12) })) end end
+for _, t in { .4, 3.0, 5.6, 7.2, 8.3, 9.7, 11.5, 13.4, 15.6 } do table.insert(frames, dump(t)) end
 for i = 0, 960 do S.update(i / 60.01); S.caption(i / 60) end
+for _, c in S.CHUNKS do print(string.format("%.2f-%.2f %s", c.from, c.to, c.text)) end
 fs.writeFile(prev, serde.encode("json", frames))
 print("preview ok")

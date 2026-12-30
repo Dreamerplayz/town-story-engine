@@ -17,10 +17,10 @@ S.LINES = {
 }
 -- real Roblox catalogue items
 S.CAST = {
-	Mia = { hair = 14770789212, hairColor = RGB(92, 52, 34), shirt = 515102972, pants = 9328549614, shirtColor = RGB(142, 36, 32), pantsColor = RGB(51, 66, 92) },
-	Leo = { hair = 119537025570923, hairColor = RGB(92, 52, 34), shirt = 11379755463, pants = 11887310541, shirtColor = RGB(215, 195, 150), pantsColor = RGB(110, 106, 98) },
+	Mia = { hair = 14770789212, hairColor = RGB(172, 74, 30), shirt = 11379755463, pants = 9328549614, shirtColor = RGB(226, 208, 166), pantsColor = RGB(44, 66, 110) },
+	Leo = { hair = 119537025570923, hairColor = RGB(172, 74, 30), shirt = 2072082108, pants = 11887310541, shirtColor = RGB(141, 129, 53), pantsColor = RGB(66, 62, 60) },
 }
-S.SKIN = RGB(243, 198, 143)
+S.SKIN = RGB(250, 214, 172)
 
 -- ---------------------------------------------------------------- small helpers
 local function part(parent, name, size, cf, color, material, shape)
@@ -47,60 +47,90 @@ local function sign(parent, size, cf, back, ink, text)      -- a board; its word
 end
 
 -- ---------------------------------------------------------------- the room
-S.TEDDY, S.TEETH, S.HAIR = V(5.2, 4.15, -2), V(-5.2, 4.15, -8), V(5.2, 4.15, -14)
+S.TEDDY, S.TEETH, S.HAIR = V(6.6, 4.15, -2), V(-6.6, 4.15, -8), V(6.6, 4.15, -14)
+local WOOD, STONE = Enum.Material.WoodPlanks, Enum.Material.Cobblestone
 local function room(root)
-	local wood, dark, wall = RGB(122, 84, 52), RGB(84, 58, 40), RGB(150, 128, 104)
-	part(root, "Floor", V(26, 1, 72), CF(0, -.5, -6), RGB(134, 100, 70), Enum.Material.WoodPlanks)
-	part(root, "Ceiling", V(26, 1, 72), CF(0, 17.5, -6), RGB(74, 62, 54))
-	part(root, "WallL", V(1, 18, 72), CF(-9, 8.5, -6), wall)
-	part(root, "WallR", V(1, 18, 72), CF(9, 8.5, -6), wall)
-	part(root, "WallBack", V(20, 18, 1), CF(0, 8.5, -39), wall)
-	part(root, "WallDoor", V(20, 18, 1), CF(0, 8.5, 27), wall)
-	part(root, "DoorFrame", V(6, 9.4, .4), CF(0, 4.7, 26.4), RGB(232, 224, 208))
-	part(root, "Door", V(5, 8.8, .4), CF(0, 4.4, 26.2), RGB(150, 44, 38))
-	part(root, "Knob", V(.5, .5, .5), CF(1.9, 4.3, 25.8), RGB(222, 184, 90), nil, BALL)
-	sign(root, V(8, 1.8, .3), CF(0, 11, 26.2), RGB(240, 230, 206), RGB(150, 44, 38), "LOST AND FOUND")
+	local wood, dark, trim, sky = RGB(176, 92, 34), RGB(104, 52, 30), RGB(226, 238, 252), RGB(88, 146, 226)
+	local function flat(...) local p = part(root, ...); p.CastShadow = false; return p end
+	part(root, "Floor", V(60, 1, 90), CF(0, -.5, -6), RGB(150, 70, 42), WOOD)
+	part(root, "Path", V(7.4, .1, 66), CF(0, .03, -6), RGB(128, 146, 190), STONE)
+	-- a bright sky with cartoon clouds over tall striped walls
+	flat("Sky", V(400, 1, 400), CF(0, 90, 0), sky, Enum.Material.Neon)
+	for _, w in { { V(400, 200, 1), CF(0, 0, 160) }, { V(400, 200, 1), CF(0, 0, -160) }, { V(1, 200, 400), CF(160, 0, 0) }, { V(1, 200, 400), CF(-160, 0, 0) } } do flat("Sky", w[1], w[2], sky, Enum.Material.Neon) end
 	local rng = Random.new(7)
-	local colors = { RGB(196, 84, 62), RGB(66, 114, 150), RGB(226, 178, 74), RGB(98, 140, 92), RGB(170, 126, 84), RGB(206, 190, 160), RGB(126, 88, 140), RGB(190, 150, 108) }
+	for i = 1, 26 do
+		local a = i * 2.4
+		for k = -1, 1 do
+			local c = flat("Cloud", V(k == 0 and 15 or 10, 1.6, 5), CF(math.cos(a) * 95 + k * 6, 42 + (i % 5) * 7, sin(a) * 95), RGB(255, 255, 255), Enum.Material.Neon)
+			local m = Instance.new("SpecialMesh"); m.MeshType = Enum.MeshType.Sphere; m.Parent = c
+		end
+	end
+	local function wall(from, step, count, size, c1, c2) for i = 0, count - 1 do flat("Wall", size, from + step * i, i % 2 == 0 and c1 or c2) end end
+	wall(CF(-15, 11, 28), V(0, 0, -3), 24, V(1, 22, 3), RGB(34, 150, 196), RGB(58, 176, 216))
+	wall(CF(15, 11, 28), V(0, 0, -3), 24, V(1, 22, 3), RGB(222, 82, 44), RGB(200, 66, 38))
+	wall(CF(-13.5, 11, -41), V(3, 0, 0), 10, V(3, 22, 1), RGB(236, 142, 196), RGB(224, 124, 184))
+	wall(CF(-13.5, 11, 29), V(3, 0, 0), 10, V(3, 22, 1), RGB(46, 112, 206), RGB(38, 98, 190))
+	for _, w in { { V(1.6, 1.6, 72), CF(-14.9, 22, -6) }, { V(1.6, 1.6, 72), CF(14.9, 22, -6) }, { V(31, 1.6, 1.6), CF(0, 22, -40.9) }, { V(31, 1.6, 1.6), CF(0, 22, 28.9) } } do flat("Trim", w[1], w[2], trim) end
+	part(root, "DoorFrame", V(7.4, 11, .6), CF(0, 5.5, 28.3), trim)
+	part(root, "Door", V(6, 10.2, .6), CF(0, 5.1, 28), RGB(226, 44, 44))
+	for _, y in { 2.9, 7.4 } do for _, x in { -1.4, 1.4 } do part(root, "DoorPanel", V(2, 3.4, .2), CF(x, y, 27.7), RGB(190, 30, 34)) end end
+	part(root, "Knob", V(.7, .7, .7), CF(2.4, 5, 27.5), RGB(255, 206, 72), nil, BALL)
+	sign(root, V(10.4, 2.4, .4), CF(0, 13, 28), RGB(255, 214, 74), RGB(150, 26, 30), "LOST AND FOUND")
+	part(root, "SignEdge", V(11, 3, .3), CF(0, 13, 28.2), RGB(226, 44, 44))
+	local colors = { RGB(232, 52, 48), RGB(30, 120, 226), RGB(255, 190, 48), RGB(54, 176, 122), RGB(240, 122, 36), RGB(236, 240, 250), RGB(236, 118, 184), RGB(42, 190, 206) }
 	for side = -1, 1, 2 do
-		local x = side * 6.3
-		part(root, "ShelfBack", V(.2, 13, 58), CF(side * 8, 6.5, -8), dark, Enum.Material.Wood)
+		local x = side * 7.7
 		for z = -36, 20, 6 do for _, o in { -1.45, 1.45 } do part(root, "Post", V(.3, 13, .3), CF(x + o, 6.5, z), wood, Enum.Material.Wood) end end
 		for y = 1, 13, 3 do part(root, "Board", V(3.2, .3, 56.4), CF(x, y, -8), wood, Enum.Material.Wood) end
-		for y = 1, 10, 3 do
+		for y = 1, 13, 3 do
 			local z = -35
 			while z < 19 do
-				local w, h, d = rng:NextNumber(.7, 1.7), rng:NextNumber(.6, 2.1), rng:NextNumber(1, 2.2)
+				local w, h, d = rng:NextNumber(.7, 1.9), rng:NextNumber(.7, 2.2), rng:NextNumber(1.2, 2.4)
 				local at = z + w / 2
-				local post = math.abs(((at + 36) % 6) - 0) < w / 2 + .15 or math.abs(((at + 36) % 6) - 6) < w / 2 + .15
-				local hero = false
+				local gap = (at + 36) % 6
+				local post, hero = gap < w / 2 + .15 or 6 - gap < w / 2 + .15, false
 				for _, h0 in { S.TEDDY, S.TEETH, S.HAIR } do
 					if y == 4 and h0.X * side > 0 and math.abs(h0.Z - at) < 2.6 then hero = true end
 				end
 				if not post and not hero then
 					local c = colors[rng:NextInteger(1, #colors)]
 					local kind = rng:NextInteger(1, 7)
-					if kind == 1 then
+					if kind <= 2 then
 						part(root, "BallThing", V(w, w, w), CF(x - side * .3, y + .15 + w / 2, at), c, nil, BALL)
-					elseif kind == 2 then
+					elseif kind == 3 then
 						part(root, "Tin", V(h, w, w), CF(x - side * .3, y + .15 + h / 2, at) * CFrame.Angles(0, 0, rad(90)), c, nil, CYL)
 					else
 						part(root, "Box", V(d, h, w), CF(x, y + .15 + h / 2, at), c)
-						if kind == 3 then part(root, "Tape", V(d + .04, h + .04, .22), CF(x, y + .15 + h / 2, at), RGB(240, 226, 190)) end
+						if kind == 4 then part(root, "Tape", V(d + .04, h + .04, .22), CF(x, y + .15 + h / 2, at), RGB(255, 246, 220)) end
 					end
 				end
 				z += w + rng:NextNumber(.08, .5)
 			end
 		end
 	end
-	for z = 16, -34, -10 do
-		part(root, "Cord", V(.08, 3, .08), CF(0, 15.5, z), RGB(30, 28, 26))
-		part(root, "Shade", V(.5, 1.7, 1.7), CF(0, 14, z) * CFrame.Angles(0, 0, rad(90)), RGB(44, 76, 70), nil, CYL)
-		local b = part(root, "Bulb", V(.7, .7, .7), CF(0, 13.6, z), RGB(255, 226, 160), Enum.Material.Neon, BALL)
-		local l = Instance.new("PointLight")
-		l.Color, l.Range, l.Brightness, l.Shadows = RGB(255, 214, 150), 24, 1.1, z == 6 or z == -14 or z == -34
-		l.Parent = b
+	for z = 14, -34, -12 do            -- flags on strings
+		part(root, "String", V(13, .06, .06), CF(0, 14.4, z), RGB(250, 250, 250))
+		for i = -5, 5 do part(root, "Flag", V(.8, 1.3, .06), CF(i * 1.15, 13.8, z) * CFrame.Angles(rad(12 * sin(i * 2)), 0, rad(16 * sin(i * 3))), colors[(i + 5) % 8 + 1]) end
 	end
+	-- big lost things along the path
+	local function ball(name, d, x, y, z, c) part(root, name, V(d, d, d), CF(x, y, z), c, nil, BALL) end
+	local function duck(x, z, k, yaw)
+		local o = CF(x, 0, z) * CFrame.Angles(0, rad(yaw), 0)
+		local function q(w, y, zz, c) part(root, "Duck", V(w, w, w) * k, o * CF(0, y * k, zz * k), c, nil, BALL) end
+		q(2, .95, 0, RGB(255, 206, 40)); q(1.35, 2.2, -.45, RGB(255, 206, 40)); q(.5, 2.1, -1.1, RGB(244, 112, 30))
+		for _, e in { -.33, .33 } do part(root, "Duck", V(.2, .2, .2) * k, o * CF(e * k, 2.42 * k, -1 * k), RGB(20, 18, 24), nil, BALL) end
+	end
+	duck(-4.6, 9, 1.1, -150); duck(4.7, -24, 1.2, 150)
+	ball("BeachBall", 2.4, 4.8, 1.2, 4, RGB(232, 52, 48)); ball("BeachBall", 1.8, -4.8, .9, -20, RGB(30, 120, 226)); ball("BeachBall", 1.2, 4.4, .6, -8.6, RGB(255, 190, 48))
+	for _, c in { { -4.8, -3, RGB(240, 122, 36) }, { 4.8, 14, RGB(42, 190, 206) }, { -4.9, -28, RGB(54, 176, 122) } } do      -- suitcases
+		part(root, "Case", V(1.5, 1.9, 2.6), CF(c[1], .95, c[2]), c[3]); part(root, "CaseBand", V(1.56, 1.96, .25), CF(c[1], .95, c[2] - .7), RGB(255, 246, 220)); part(root, "CaseBand", V(1.56, 1.96, .25), CF(c[1], .95, c[2] + .7), RGB(255, 246, 220)); part(root, "CaseGrip", V(.3, .35, .9), CF(c[1], 2.05, c[2]), dark)
+	end
+	for _, h0 in { S.TEDDY, S.TEETH, S.HAIR } do      -- a little light on the important things
+		local b = part(root, "Glow", V(.2, .2, .2), CF(h0 - V(math.sign(h0.X) * 3.4, -2.6, 0)), trim); b.Transparency, b.CastShadow = 1, false
+		local l = Instance.new("PointLight"); l.Color, l.Range, l.Brightness, l.Parent = RGB(255, 240, 214), 9, 1.6, b
+	end
+	S.dust = {}                         -- white specks floating in the air
+	for i = 1, 90 do local d = i % 9 == 0 and .1 or .05; S.dust[i] = flat("Dust", V(d, d, d), CF(0, 5, 0), RGB(255, 255, 255), Enum.Material.Neon, BALL) end
 	-- teddy (looks toward the aisle, -X)
 	local fur, pale, ink = RGB(168, 112, 62), RGB(226, 186, 136), RGB(28, 22, 20)
 	local at = CF(S.TEDDY) * CFrame.Angles(0, rad(90), 0)       -- its front (-Z) now points at -X
@@ -125,7 +155,7 @@ local function room(root)
 	part(root, "StandFoot", V(.2, 1.3, 1.3), at * CF(0, .1, 0) * CFrame.Angles(0, 0, rad(90)), dark, nil, CYL)
 	part(root, "StandPole", V(1, .3, .3), at * CF(0, .6, 0) * CFrame.Angles(0, 0, rad(90)), dark, nil, CYL)
 	b(1.2, 1.25, 1.2, 0, 1.55, 0, RGB(236, 226, 208))
-	local hairc = RGB(58, 36, 26)
+	local hairc = RGB(66, 34, 20)
 	b(1.42, .8, 1.42, 0, 2.02, .06, hairc)
 	for i = 0, 6 do local a = rad(-90 + i * 30); b(.36, .75, .36, sin(a) * .58, 1.95 + math.cos(a) * .22, -.36 + math.abs(sin(a)) * .3, hairc) end
 	b(.5, .5, 1.1, .1, 2.42, -.15, hairc)
@@ -155,18 +185,20 @@ local function face(head)
 	end
 	local function group(name) local q = Instance.new("Frame"); q.Name, q.Size, q.BackgroundTransparency, q.Visible = name, UDim2.fromScale(1, 1), 1, false; q.Parent = g; f[name] = q; return q end
 	f.eyes = {}
-	for _, x in { .355, .645 } do table.insert(f.eyes, blob(g, x, .42, .085, .2, INK)) end
+	for _, x in { .385, .615 } do table.insert(f.eyes, blob(g, x, .43, .07, .135, INK)) end
 	local function curve(name, y, w, bend)      -- a mouth line: round dots along a curve
 		local q = group(name)
 		for i = 0, 22 do local u = i / 11 - 1; blob(q, .5 + u * w, y - bend * u * u, .034, .034, INK) end
 	end
-	curve("smile", .72, .17, .09)
-	curve("flat", .69, .09, 0)
-	curve("sad", .67, .12, -.05)
-	local q = group("talk"); blob(q, .5, .7, .2, .15, INK); blob(q, .5, .735, .12, .06, RGB(206, 74, 66))
-	q = group("shock"); blob(q, .5, .73, .15, .2, INK); blob(q, .5, .785, .09, .07, RGB(206, 74, 66))
-	q = group("wide"); for _, x in { .355, .645 } do blob(q, x, .4, .2, .25, INK); blob(q, x, .4, .165, .215, RGB(252, 250, 246)); blob(q, x, .4, .05, .07, INK) end
-	q = group("worry"); blob(q, .33, .255, .15, .035, INK, -16); blob(q, .67, .255, .15, .035, INK, 16)
+	curve("smile", .7, .13, .055)
+	curve("flat", .67, .085, 0)
+	curve("sad", .64, .1, -.045)
+	local q = group("oh"); blob(q, .5, .68, .1, .15, INK); blob(q, .5, .68, .055, .1, S.SKIN)
+	q = group("talk"); blob(q, .5, .68, .17, .13, INK); blob(q, .5, .712, .1, .05, RGB(206, 74, 66))
+	q = group("shock"); blob(q, .5, .7, .17, .15, INK); blob(q, .5, .735, .11, .06, RGB(206, 74, 66))
+	q = group("wide"); for _, x in { .375, .625 } do blob(q, x, .42, .14, .16, INK); blob(q, x, .42, .115, .135, RGB(252, 250, 246)); blob(q, x, .42, .05, .06, INK) end
+	blob(q, .36, .285, .13, .028, INK, -14); blob(q, .64, .285, .13, .028, INK, 14)
+	q = group("worry"); blob(q, .37, .315, .12, .028, INK, -16); blob(q, .63, .315, .12, .028, INK, 16)
 	f.plate = p
 	return f
 end
@@ -226,9 +258,9 @@ local function pose(a, p)
 	}
 	for k, j in a.joints do j.C0 = want[k] * j.C1 end
 	local f, e = a.face, p.face or "smile"
-	for _, n in { "smile", "flat", "sad", "talk", "shock" } do f[n].Visible = n == e end
+	for _, n in { "smile", "flat", "sad", "oh", "talk", "shock" } do f[n].Visible = n == e end
 	f.wide.Visible, f.worry.Visible = e == "shock", e == "sad"
-	for i, eye in f.eyes do eye.Visible = e ~= "shock"; eye.Size = UDim2.fromScale(.085, p.blink and .03 or .2) end
+	for i, eye in f.eyes do eye.Visible = e ~= "shock"; eye.Size = UDim2.fromScale(.07, p.blink and .025 or .135) end
 end
 
 function S.build(parent, models)
@@ -245,6 +277,12 @@ function S.build(parent, models)
 	wear(S.mia, "Right Arm", "GloveCuff", V(1.16, .2, 1.16), CF(0, -.36, 0), RGB(236, 70, 62))
 	wear(S.leo, "Left Arm", "TagString", V(1.06, .08, 1.06), CF(0, -.5, 0), RGB(240, 232, 210))
 	wear(S.leo, "Left Arm", "Tag", V(.5, .75, .05), CF(.1, -.95, -.56), RGB(246, 226, 170))
+	for _, a in { S.mia, S.leo } do
+		local red = RGB(236, 28, 34)
+		wear(a, "Torso", "Scarf", V(1.6, .34, 1.4), CF(0, 1.02, 0), red)
+		wear(a, "Torso", "ScarfFold", V(1.78, .2, 1.54), CF(0, .9, 0) * CFrame.Angles(0, 0, rad(3)), RGB(206, 18, 28))
+		wear(a, "Torso", "ScarfTail", V(.5, 1.5, .16), CF(-.62, .4, .64) * CFrame.Angles(rad(-10), 0, rad(8)), red)
+	end
 	root.Parent = parent
 	return root
 end
@@ -256,7 +294,8 @@ local function pop(t, a, b)      -- quick move that goes a little too far and se
 	return 1 + 2.7 * u * u * u + 1.7 * u * u
 end
 local function mix(a, b, u) return a + (b - a) * u end
-local function talking(t) return math.floor(t * 9) % 2 == 0 end
+local MOUTHS = { "oh", "flat", "talk", "flat" }
+local function mouth(t) return MOUTHS[math.floor(t * 8) % 4 + 1] end
 S.CUTS = { 0, 4.2, 6.2, 7.5, 8.7, 10.2, 12.2, 14.3, S.LENGTH }
 
 function S.update(t)
@@ -269,12 +308,18 @@ function S.update(t)
 	if shot == 1 then              -- she walks in between the giant shelves
 		local s = sin(t * 9)
 		leo.at = V(0, 0, 60)          -- Leo stays hidden until later
-		mia = { at = V(0, 0, mix(9, -3, t / 4.2)), up = math.abs(sin(t * 9)) * .12, ll = { s * 34, 0, 0 }, rl = { -s * 34, 0, 0 }, la = { -s * 28, 0, 3 }, ra = { s * 28, 0, 3 }, head = { 8, sin(t * 1.7) * 28, 0 } }
-		eye, look = V(0, mix(10.5, 8, ease(t, 0, 4.2)), mix(25, 18, t / 4.2)), V(0, 4.6, -10)
+		mia = { at = V(0, 0, mix(6, -5, t / 4.2)), up = math.abs(s) * .18, ll = { s * 46, 0, 0 }, rl = { -s * 46, 0, 0 }, la = { -s * 42, 0, 4 }, ra = { s * 42, 0, 4 }, lean = { -6, 0, 0 }, face = mouth(t), blink = blink }
+		if t < 2.1 then
+			mia.head = { 10, sin(t * 2.2) * 34, 0 }
+			eye, look = V(mix(1.6, .4, t / 2.1), mix(12, 9.5, ease(t, 0, 2.1)), mix(23, 20, t / 2.1)), V(0, 5.2, -9)
+		else                           -- seen from the front, low down
+			mia.head = { 12, sin((t - 2.1) * 3) * 30, 0 }
+			eye, look = V(-1.2, 2.6, mia.at.Z - mix(12.5, 11.5, (t - 2.1) / 2.1)), V(0, 4.3, mia.at.Z)
+		end
 	elseif shot == 2 then          -- holds up her one glove
-		local u = pop(t, 4.6, 4.95)
-		mia = { at = V(0, 0, 4), up = sin(t * 5) * .03, ra = { 158 * u, 0, 4 + 4 * u }, la = { 10, 0, 8 }, head = { 4, -14 * u, 5 * u }, lean = { 0, 0, 2 * u }, face = talking(t) and t < 5.9 and "talk" or "smile", blink = blink }
-		eye, look = V(.6, 4.9, 4 - mix(14.4, 13.2, ease(t, 4.2, 6.2))), V(.5, 4.1, 4)
+		local u = pop(t, 4.45, 4.8)
+		mia = { at = V(0, 0, 4), up = sin(t * 5) * .03, ra = { 158 * u, 0, 4 + 4 * u + 5 * sin(t * 12) * u }, la = { 10 + 6 * sin(t * 4), 0, 8 }, head = { 4, -14 * u, 5 * u }, lean = { 0, 0, 2 * u }, face = t < 5.95 and mouth(t) or "smile", blink = blink }
+		eye, look = V(.6, 4.4, 4 - mix(14.4, 12.8, ease(t, 4.2, 6.2))), V(.5, 4.1, 4)
 	elseif shot == 3 then
 		eye, look = S.TEDDY + V(-mix(6.6, 5.2, ease(t, 6.2, 7.5)), 1.5, .5), S.TEDDY + V(0, 1.15, 0)
 	elseif shot == 4 then
@@ -289,8 +334,8 @@ function S.update(t)
 		local u, w = pop(t, 12.45, 12.75), pop(t, 12.95, 13.2)
 		mia.at = V(0, 0, -5)          -- behind the camera
 		leo.head = { mix(-26, 2, u), 0, 5 * u }
-		leo.ra = { mix(38, 165, w), 0, w * (14 + 12 * sin(t * 13)) }
-		leo.face = (t > 12.6 and t < 13.6) and (talking(t) and "talk" or "smile") or (t >= 13.6 and "smile" or "flat")
+		leo.ra = { mix(38, 160, w), 0, w * (14 + 12 * sin(t * 13)) }
+		leo.face = (t > 12.6 and t < 13.6) and mouth(t) or (t >= 13.6 and "smile" or "flat")
 		eye, look = V(.3, 4.9, mix(-19, -21, ease(t, 12.2, 14.3))), V(.3, 3.9, -33.4)
 	else                           -- Mia can't believe it
 		local u = pop(t, 14.45, 14.7)
@@ -298,22 +343,36 @@ function S.update(t)
 		eye, look = V(0, 4.9, -20 - mix(13, 10, ease(t, 14.5, 16))), V(0, mix(3.9, 4.2, ease(t, 14.5, 16)), -20)
 	end
 	pose(S.mia, mia); pose(S.leo, leo)
+	for i, d in S.dust do            -- specks drift around whatever the camera is looking at
+		local p, q, h = (i * .7549) % 1 - .5, (i * .5698) % 1, (i * .3511 + i * i * .013) % 1 - .5
+		local c = eye:Lerp(look, q * 1.1 + .35)
+		d.CFrame = CF(c + V(p * 9 + sin(t * .5 + i) * .6, h * 8 + sin(t * .4 + i * 2) * .5, sin(i * 5) * 2))
+	end
+	eye += V(sin(t * 1.3) * .07, sin(t * 1.7 + 1) * .05, 0)      -- a tiny handheld sway
 	return CFrame.lookAt(eye, look)
 end
 
-function S.caption(t)
-	for _, l in S.LINES do
-		if t >= l[1] and t < l[2] + .1 then
-			local words = string.split(l[3], " ")
-			local total = 0
-			for _, w in words do total += #w + 2 end
-			local at = l[1]
-			for _, w in words do
-				at += (l[2] - l[1]) * (#w + 2) / total
-				if t < at then return (string.gsub(w, "[%.,!%?\"]", "")), string.sub(l[3], 1, 1) == "\"" end
-			end
-		end
+-- captions: a few words at a time, in capitals
+local CHUNKS = {}
+for _, l in S.LINES do
+	local from, to, text = l[1] :: number, l[2] :: number, l[3] :: string
+	local list, line = {}, ""
+	for _, w in string.split(string.upper((string.gsub(text, "[%.,!%?\"]", ""))), " ") do
+		local _, spaces = string.gsub(line, " ", " ")
+		if line ~= "" and (#line + #w + 1 > 17 or spaces >= 2) then table.insert(list, line); line = "" end
+		line = line == "" and w or line .. " " .. w
 	end
-	return "", false
+	table.insert(list, line)
+	local total, at = 0, from
+	for _, c in list do total += #c + 3 end
+	for _, c in list do local stop = at + (to - from) * (#c + 3) / total; table.insert(CHUNKS, { from = at, to = stop, text = c }); at = stop end
+end
+S.CHUNKS = CHUNKS
+function S.caption(t)
+	for i, c in CHUNKS do
+		local after = CHUNKS[i + 1]
+		if t >= c.from and t < math.max(c.to, math.min(c.to + .3, after and after.from or 99)) then return c.text end
+	end
+	return ""
 end
 return S

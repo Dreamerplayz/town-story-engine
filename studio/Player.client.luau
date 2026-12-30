@@ -16,14 +16,21 @@ for side = 0, 1 do                       -- black on both sides
 	b.AnchorPoint, b.Position, b.Size = Vector2.new(1 - side, 0), UDim2.fromScale(side, 0), UDim2.fromScale(8, 1)
 	b.BackgroundColor3, b.BorderSizePixel, b.Parent = Color3.new(0, 0, 0), 0, frame
 end
-local function label(y, h)
+local function label(y, h, shadow)
 	local l = Instance.new("TextLabel")
-	l.AnchorPoint, l.Position, l.Size, l.BackgroundTransparency = Vector2.new(.5, .5), UDim2.fromScale(.5, y), UDim2.fromScale(.9, h), 1
-	l.Font, l.TextScaled, l.TextColor3, l.Text, l.Parent = Enum.Font.ArialBold, true, Color3.fromRGB(248, 247, 243), "", frame
-	local s = Instance.new("UIStroke"); s.Thickness, s.Color, s.Parent = 3, Color3.fromRGB(42, 38, 34), l
-	return l
+	l.AnchorPoint, l.Position, l.Size, l.BackgroundTransparency = Vector2.new(.5, .5), UDim2.fromScale(.5 + (shadow and .004 or 0), y + (shadow and .004 or 0)), UDim2.fromScale(1.2, h), 1
+	l.TextColor3, l.Text, l.Parent = shadow and Color3.fromRGB(8, 14, 34) or Color3.new(1, 1, 1), "", frame
+	l.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+	local s = Instance.new("UIStroke"); s.Color, s.LineJoinMode, s.Parent = Color3.fromRGB(8, 14, 34), Enum.LineJoinMode.Round, l
+	return l, s
 end
-local caption, big = label(.722, .042), label(.45, .12)
+local under, underLine = label(.742, .06, true)
+local caption, line = label(.742, .06)
+local shine = Instance.new("UIGradient")      -- white light sliding over light blue letters
+local BLUE, WHITE = Color3.fromRGB(132, 194, 246), Color3.fromRGB(240, 248, 255)
+shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, BLUE), ColorSequenceKeypoint.new(.32, BLUE), ColorSequenceKeypoint.new(.5, WHITE), ColorSequenceKeypoint.new(.68, BLUE), ColorSequenceKeypoint.new(1, BLUE) })
+shine.Parent = caption
+local big, bigLine = label(.45, .12)
 
 big.Text = "Loading"
 local actors = RS:WaitForChild("Actors", 40)
@@ -47,7 +54,10 @@ Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	big.Text = t < 0 and tostring(math.ceil(-t)) or (t > Scene.LENGTH + 1 and "Press R to play again" or "")
 	t = math.clamp(t, 0, Scene.LENGTH - .001)
 	cam.CameraType, cam.FieldOfView, cam.CFrame = Enum.CameraType.Scriptable, Scene.FOV, Scene.update(t)
-	local word, said = "", false
-	if big.Text == "" then word, said = Scene.caption(t) end
-	caption.Text, caption.TextColor3 = word, said and Color3.fromRGB(255, 150, 138) or Color3.fromRGB(248, 247, 243)
+	local h = frame.AbsoluteSize.Y
+	caption.TextSize, under.TextSize, big.TextSize = h * .037, h * .037, h * .06
+	line.Thickness, underLine.Thickness, bigLine.Thickness = h * .0042, h * .0042, h * .005
+	caption.Text = big.Text == "" and Scene.caption(t) or ""
+	under.Text = caption.Text
+	shine.Offset = Vector2.new(math.sin(t * 5) * .32, 0)
 end)
