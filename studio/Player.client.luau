@@ -1,4 +1,5 @@
--- Plays the scene. Press R to play it again.
+-- Plays the scene once at normal speed (so everything loads). R then plays it for recording: 3 times slower, no captions, no mouse arrow.
+-- Claude speeds the recording up again, so a slow computer still gives a smooth video.
 local RS, Run, Input, Gui = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("StarterGui")
 local Scene = require(RS:WaitForChild("Scene"))
 pcall(function() Gui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
@@ -56,10 +57,15 @@ local dof, mood = Instance.new("DepthOfFieldEffect"), Instance.new("ColorCorrect
 for k, v in Scene.LIGHT or {} do Lighting[k] = v end
 dof.Enabled, dof.FarIntensity, dof.NearIntensity, dof.Parent, mood.Parent = false, .14, .06, Lighting, Lighting
 local cam, start = workspace.CurrentCamera, os.clock() + 5
-Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then start = os.clock() + 5 end end)
+local SLOW, slow = 3, false
+Input.InputBegan:Connect(function(k) if k.KeyCode == Enum.KeyCode.R then start, slow = os.clock() + 5, true end end)
 Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	local t = os.clock() - start
-	big.Text = t < 0 and tostring(math.ceil(-t)) or (t > Scene.LENGTH + 1 and "Press R to play again" or "")
+	local count = t < 0 and tostring(math.ceil(-t))
+	if slow and t > 0 then t /= SLOW end
+	local over = t > Scene.LENGTH + (slow and .4 or 1)
+	big.Text = count and (slow and "Slow motion: " .. count or count) or (over and (slow and "Done! Stop recording" or "Press R to record") or "")
+	Input.MouseIconEnabled = not slow or over
 	t = math.clamp(t, 0, Scene.LENGTH - .001)
 	local cf, fov, focus, tint = Scene.update(t)
 	cam.CameraType, cam.FieldOfView, cam.CFrame = Enum.CameraType.Scriptable, fov or Scene.FOV, cf
@@ -68,7 +74,7 @@ Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	local h = frame.AbsoluteSize.Y
 	big.TextSize = h * .06
 	line.Thickness, underLine.Thickness, bigLine.Thickness = h * .0055, h * .0055, h * .005
-	caption.Text = big.Text == "" and Scene.caption(t) or ""
+	caption.Text = big.Text == "" and not slow and Scene.caption(t) or ""
 	under.Text = caption.Text
 	local size = h * .047
 	caption.TextSize = size
