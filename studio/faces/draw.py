@@ -1,25 +1,27 @@
-"""python3 faces/draw.py <out folder>: draws the face set (thick lines, tall oval eyes) as png and writes Faces.luau, which Studio turns into pictures by itself (no uploading)"""
+"""python3 faces/draw.py <out folder>: draws the face set (thick lines, tall oval eyes) as png and writes Faces.luau.
+Every face is a list of simple shapes (round-ended bars and thin strips), which Studio shows as Frames in front of the head: no uploading.
+(Decals filled from an EditableImage stayed invisible in the user's Studio, so don't go back to that.)"""
 import os, sys
 from PIL import Image, ImageDraw
 import numpy as np
 K, N = 4, 256
 INK, WHITE, RED, DARK, BLUE, BLUSH = (12, 10, 14), (250, 248, 244), (226, 44, 48), (96, 12, 22), (140, 206, 240), (236, 120, 110)
 LX, RX, EY, MX, MY = 97, 159, 96, 128, 172           # eyes, mouth
-class C:
-    def __init__(s): s.a = np.zeros((N*K, N*K, 4), np.uint8)
-    def paint(s, color, f, alpha=255):
-        m = Image.new("L", (N*K, N*K)); f(ImageDraw.Draw(m)); m = np.array(m) > 127; s.a[m] = (*color, alpha)
-    def dot(s, x, y, rx, ry, c, turn=0):
-        t = np.linspace(0, 2*np.pi, 60); a = np.radians(turn); px, py = rx*np.cos(t), ry*np.sin(t)
-        s.poly(list(zip(x+px*np.cos(a)-py*np.sin(a), y+px*np.sin(a)+py*np.cos(a))), c)
-    def poly(s, pts, c): s.paint(c, lambda d: d.polygon([(x*K, y*K) for x, y in pts], fill=255))
+class C:                    # shapes: middle x, y, width, height, turn (degrees), colour, see-through 0-1, round ends?
+    def __init__(s): s.q = []
+    def bar(s, x, y, w, h, turn, c, a=0, r=1): s.q.append((x, y, w, h, turn, c, a, r))
+    def dot(s, x, y, rx, ry, c): s.bar(x, y, 2*rx, 2*ry, 0, c)
+    def poly(s, pts, c):
+        P = pts+[pts[0]]; y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts); n = max(4, int((y1-y0)/2.4)); h = (y1-y0)/n
+        for i in range(n):
+            y = y0+h*(i+.5); X = sorted(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]) for a, b in zip(P, P[1:]) if (a[1] <= y) != (b[1] <= y))
+            for l, r in zip(X[::2], X[1::2]): s.bar((l+r)/2, y, r-l, h+.8, 0, c, 0, 0)
     def line(s, pts, w, c=INK):
-        def f(d):
-            q = [(x*K, y*K) for x, y in pts]; d.line(q, fill=255, width=int(w*K), joint="curve")
-            for x, y in q: d.ellipse([x-w*K/2, y-w*K/2, x+w*K/2, y+w*K/2], fill=255)
-        s.paint(c, f)
+        for a, b in zip(pts, pts[1:]):
+            d = np.hypot(b[0]-a[0], b[1]-a[1])
+            if d > .3: s.bar((a[0]+b[0])/2, (a[1]+b[1])/2, d+w, w, np.degrees(np.arctan2(b[1]-a[1], b[0]-a[0])), c)
     def curve(s, a, b, c, w, col=INK): s.line(bez(a, b, c), w, col)
-def bez(a, b, c, n=26): return [tuple((1-t)**2*p+2*t*(1-t)*q+t*t*r for p, q, r in zip(a, b, c)) for t in np.linspace(0, 1, n)]
+def bez(a, b, c, n=9): return [tuple((1-t)**2*p+2*t*(1-t)*q+t*t*r for p, q, r in zip(a, b, c)) for t in np.linspace(0, 1, n)]
 def eyes(c, k):
     for sx, x in ((-1, LX), (1, RX)):
         if k == "black": c.dot(x, EY, 12, 20, INK)
@@ -61,7 +63,7 @@ def mouth(c, k):
     elif k == "rage": fillmouth(c, [(x-26, y+38), (x-22, y-6)]+bez((x-22, y-6), (x, y-50), (x+22, y-6))+[(x+26, y+38)], WHITE, 13)
     elif k == "teeth": fillmouth(c, bez((x-25, y+11), (x-22, y-20), (x+4, y-13))+bez((x+4, y-13), (x+24, y-12), (x+25, y+8)), WHITE, 8)
     elif k == "talk": fillmouth(c, bez((x-20, y-8), (x, y-16), (x+20, y-8))+bez((x+20, y-8), (x+16, y+20), (x, y+15))+bez((x, y+15), (x-16, y+20), (x-20, y-8)), RED, 8)
-    elif k == "wobble": c.line([(x-26+i*52/40, y+5*np.sin(i/40*6*np.pi)) for i in range(41)], 8)
+    elif k == "wobble": c.line([(x-26+i*52/24, y+5*np.sin(i/24*6*np.pi)) for i in range(25)], 8)
 def tears(c):
     for x in (LX-9, RX+9): c.line([(x, EY+22), (x, EY+74)], 13, INK); c.line([(x, EY+22), (x, EY+74)], 8, BLUE); c.dot(x, EY+77, 8.5, 9.5, INK); c.dot(x, EY+77, 6, 7, BLUE)
 F = {}          # name: eyes, brows, mouth, extras
@@ -74,32 +76,28 @@ F.update(smile=("black", None, "smile", ""), warm=("black", "up", "smile", ""), 
 def face(n):
     e, b, m, x = F[n]; c = C()
     if "blush" in x:
-        for p in (LX-14, RX+14): c.paint(BLUSH, lambda d: d.ellipse([(p-15)*K, (EY+26)*K, (p+15)*K, (EY+44)*K], fill=255), 150)
+        for p in (LX-14, RX+14): c.bar(p, EY+35, 30, 18, 0, BLUSH, .4)
     eyes(c, e); brows(c, b); 
     if "tears" in x: tears(c)
-    mouth(c, m)
-    z = 1.25; w = N*K/z; c.a = np.array(Image.fromarray(c.a).crop((int(N*K/2-w/2), int(92*K*(1-1/z)), int(N*K/2+w/2), int(92*K*(1-1/z)+w))).resize((N*K, N*K), Image.NEAREST))     # everything bigger; the eyes stay where they are
-    a = c.a.astype(float); al = a[..., 3:]/255
-    s = lambda q: q.reshape(N, K, N, K, -1).mean((1, 3))
-    A = s(al); rgb = s(a[..., :3]*al)/np.maximum(A, 1e-6); return np.concatenate([rgb, A*255], 2).round().astype(np.uint8)
+    mouth(c, m); z = 1.25
+    return [((x-128)*z+128, (y-92)*z+92, w*z, h*z, t, q, a, r) for x, y, w, h, t, q, a, r in c.q]      # everything bigger; the eyes stay where they are
+def picture(shapes):
+    im = Image.new("RGBA", (N*K, N*K))
+    for x, y, w, h, t, c, a, r in shapes:
+        u = Image.new("L", (N*K, N*K)); d = ImageDraw.Draw(u); X, Y, W, H = x*K, y*K, w*K, h*K
+        d.rounded_rectangle([X-W/2, Y-H/2, X+W/2, Y+H/2], radius=min(W, H)/2 if r else 0, fill=int(255*(1-a)))
+        if t: u = u.rotate(-t, center=(X, Y))
+        im.paste((*c, 255), (0, 0), u) if a == 0 else im.alpha_composite(Image.merge("RGBA", [Image.new("L", u.size, v) for v in c]+[u]))
+    return np.array(im.resize((N, N), Image.BOX))
 if __name__ == "__main__":
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True); ims = {n: face(n) for n in F}
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True); shapes = {n: face(n) for n in F}
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as ex: ims = dict(zip(F, ex.map(picture, shapes.values())))
     for n, a in ims.items(): Image.fromarray(a).save(out+"/%s.png" % n)
-    # small enough to live in a script: every picture gets 64 colours at most, then runs of "colour, length" as letters
-    AB = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-    lines = []
-    for n, a in ims.items():
-        q = a.copy(); q[..., 3] = (np.round(q[..., 3]/255*6)/6*255).round(); q[..., :3] = np.round(q[..., :3]/36)*36; q[q[..., 3] == 0] = 0; q[..., :3] = np.minimum(q[..., :3], 252)
-        flat = q.reshape(-1, 4); u, idx, cnt = np.unique(flat, axis=0, return_inverse=True, return_counts=True); idx = idx.ravel()
-        if len(u) > 64:
-            keep = np.argsort(-cnt)[:64]; m = np.argmin(((u[:, None].astype(int)-u[keep][None].astype(int))**2).sum(2), 1); idx = m[idx]; u = u[keep]
-        s, i = [], 0
-        cut = np.flatnonzero(np.diff(idx))+1; st = np.r_[0, cut]; ln = np.diff(np.r_[st, len(idx)])
-        for p, l in zip(idx[st], ln):
-            while l > 0: k = min(l, 4095); s.append(AB[p]+AB[k >> 6]+AB[k & 63]); l -= k
-        lines.append('\t%s = { "%s", "%s" },' % (n, "".join("%02x%02x%02x%02x" % tuple(x) for x in u), "".join(s)))
-    open(os.path.dirname(os.path.abspath(__file__))+"/Faces.luau", "w").write("-- made by faces/draw.py: the pictures of every face\nreturn {\n"+"\n".join(lines)+"\n}\n")
+    here = os.path.dirname(os.path.abspath(__file__)); f = lambda v: ("%.1f" % v).rstrip("0").rstrip(".").replace("-0", "0" if abs(v) < .05 else "-0") or "0"
+    lines = ["\t%s = { %s }," % (n, ", ".join("{ %s, %d, %d, %d, %s, %d }" % (", ".join(f(v) for v in q[:5]), *q[5], f(q[6]), q[7]) for q in v)) for n, v in shapes.items()]
+    open(here+"/Faces.luau", "w").write("-- made by faces/draw.py. Every shape: middle x, y, width, height (of 256), turn, red, green, blue, see-through, round ends\nreturn {\n"+"\n".join(lines)+"\n}\n")
     W = Image.new("RGB", (10*200, ((len(F)+9)//10)*215), (236, 190, 152)); d = ImageDraw.Draw(W)
     for i, n in enumerate(ims):
         im = Image.fromarray(ims[n]).resize((200, 200)); W.paste(im, (i % 10*200, i//10*215), im); d.text((i % 10*200+4, i//10*215+200), n, fill=(0, 0, 0))
-    W.save(out+"/_all.png"); print(len(F), "faces", os.path.getsize(os.path.dirname(os.path.abspath(__file__))+"/Faces.luau")//1024, "KB")
+    W.save(out+"/_all.png"); print(len(F), "faces", os.path.getsize(here+"/Faces.luau")//1024, "KB; shapes per face", min(map(len, shapes.values())), "to", max(map(len, shapes.values())))

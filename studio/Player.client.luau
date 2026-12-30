@@ -47,31 +47,8 @@ for name in Scene.CAST do      -- Roblox sends the clothes; this gets everybody 
 end
 local store = {}
 for _, m in RS:WaitForChild("Models"):GetChildren() do store[m.Name] = m end
--- our own faces: unpack the drawings into pictures (if Studio says no, the old Roblox faces are used)
-local pack = RS:FindFirstChild("Faces")
-if pack then
-	local AS, LETTERS = game:GetService("AssetService"), {}
-	for i = 1, 64 do LETTERS[("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"):byte(i)] = i - 1 end
-	Scene.PICTURES = {}
-	for name, q in require(pack) do
-		local ok, why = pcall(function()
-			local size, colors, run = 256, {}, q[2]
-			for i = 1, #q[1], 8 do
-				local r, g, b, a = tonumber(q[1]:sub(i, i + 1), 16), tonumber(q[1]:sub(i + 2, i + 3), 16), tonumber(q[1]:sub(i + 4, i + 5), 16), tonumber(q[1]:sub(i + 6, i + 7), 16)
-				table.insert(colors, r + g * 256 + b * 65536 + a * 16777216)
-			end
-			local data, at = buffer.create(size * size * 4), 0
-			for i = 1, #run, 3 do
-				local c, n = colors[LETTERS[run:byte(i)] + 1], LETTERS[run:byte(i + 1)] * 64 + LETTERS[run:byte(i + 2)]
-				for _ = 1, n do buffer.writeu32(data, at, c); at += 4 end
-			end
-			local image = AS:CreateEditableImage({ Size = Vector2.new(size, size) })
-			image:WritePixelsBuffer(Vector2.zero, Vector2.new(size, size), data)
-			Scene.PICTURES[name] = Content.fromObject(image)
-		end)
-		if not ok then warn("Using the old faces: " .. tostring(why)); Scene.PICTURES = nil; break end
-	end
-end
+local pack = RS:FindFirstChild("Faces")      -- our own faces, made of simple shapes (kit.luau draws them on the heads)
+if pack then Scene.SHAPES = require(pack) end
 local stage = Scene.build(workspace, models, store)
 local load = { stage }
 for _, id in Scene.FACES do local d = Instance.new("Decal"); d.Texture = "rbxassetid://" .. string.format("%d", id); table.insert(load, d) end
@@ -95,6 +72,7 @@ Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	t = math.clamp(t, 0, Scene.LENGTH - .001)
 	local cf, fov, focus, tint = Scene.update(t)
 	if Scene.clock and Lighting.ClockTime ~= Scene.clock then Lighting.ClockTime = Scene.clock end
+	Lighting.ExposureCompensation = Scene.exposure or -.1
 	cam.CameraType, cam.FieldOfView, cam.CFrame = Enum.CameraType.Scriptable, fov or Scene.FOV, cf
 	if focus then dof.Enabled, dof.FocusDistance, dof.InFocusRadius = true, focus, math.max(10, focus * .9) end
 	mood.TintColor, mood.Saturation, mood.Brightness = tint and tint[1] or Color3.new(1, 1, 1), tint and tint[2] or 0, tint and tint[3] or 0

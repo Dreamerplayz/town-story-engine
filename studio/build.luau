@@ -35,6 +35,7 @@ local env = { Random = R }
 for k, v in roblox :: any do env[k] = v end
 local S = luau.load(src["Scene.luau"], { debugName = "Scene", environment = env, injectGlobals = true })()
 local people = {}
+if S.NEWFACES then S.SHAPES = luau.load(fs.readFile("faces/Faces.luau"))() end
 for n in S.CAST do people[n] = S.plainRig(n) end
 local stage = S.build(roblox.Instance.new("Folder"), people, store)
 local function nums(cf) return { cf:GetComponents() } end
@@ -50,18 +51,18 @@ local function dump(t)
 	end
 	local parts = {}
 	for _, p in stage:GetDescendants() do
-		if p:IsA("BasePart") and (p.CFrame.Position - cam.Position).Magnitude < 2500 and (p.Transparency < 1 or p.Name == "Writing") then
+		if p:IsA("BasePart") and (p.CFrame.Position - cam.Position).Magnitude < 2500 and (p.Transparency < 1 or p.Name == "Writing" or p.Name:sub(1, 9) == "FacePlate") then
 			local q = { n = p.Name, cf = nums(p.CFrame), s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.Color.R, p.Color.G, p.Color.B }, a = p.Transparency, k = p.ClassName == "Part" and p.Shape.Name or p.ClassName, gui = {} }
 			local m = p:FindFirstChildWhichIsA("SpecialMesh"); if m then q.k = m.MeshType.Name end
-			local fd = p.Name == "Head" and p:FindFirstChildWhichIsA("Decal"); if fd then q.face = S.NEWFACES and fd.Name:match("^face_(.+)") or fd.Texture:match("%d+") end
-			local gui = p:FindFirstChildWhichIsA("SurfaceGui")
+			local fd = p.Name == "Head" and not S.NEWFACES and p:FindFirstChildWhichIsA("Decal"); if fd then q.face = fd.Texture:match("%d+") end
+			local gui = p:FindFirstChildWhichIsA("SurfaceGui"); for _, x in p:GetChildren() do if x.Name == "FaceDrawing" and x.Enabled then gui = x end end
 			if gui and gui.Enabled then for _, f in gui:GetDescendants() do
 				if f.ClassName == "TextLabel" then q.text = f.MaxVisibleGraphemes and f.MaxVisibleGraphemes >= 0 and f.Text:sub(1, f.MaxVisibleGraphemes) or f.Text; q.ink = { f.TextColor3.R, f.TextColor3.G, f.TextColor3.B }
 				elseif f.ClassName == "Frame" and f.BackgroundTransparency < 1 and f.Visible and (f.Parent.ClassName ~= "Frame" or f.Parent.Visible) then
-					table.insert(q.gui, { f.Position.X.Scale, f.Position.Y.Scale, f.Size.X.Scale, f.Size.Y.Scale, f.Rotation, f.BackgroundColor3.R, f.BackgroundColor3.G, f.BackgroundColor3.B, f.ZIndex }) end
+					table.insert(q.gui, { f.Position.X.Scale, f.Position.Y.Scale, f.Size.X.Scale, f.Size.Y.Scale, f.Rotation, f.BackgroundColor3.R, f.BackgroundColor3.G, f.BackgroundColor3.B, f.ZIndex, f:FindFirstChildWhichIsA("UICorner") and 1 or 0 }) end
 			end end
 			table.sort(q.gui, function(a, b) return a[9] < b[9] end)
-			for _, x in q.gui do x[9] = nil end
+			for _, x in q.gui do if p.Name:sub(1, 9) == "FacePlate" then x[9] = x[10] else x[9] = nil end; x[10] = nil end
 			table.insert(parts, q)
 		end
 	end

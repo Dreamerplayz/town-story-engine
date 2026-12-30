@@ -1,6 +1,6 @@
 -- "The Copy Town". Every shot hangs on a spoken line (T), so a new voice moves the pictures by itself.
 S.FOV = 45
-S.VERSION = "Copy Town 1"
+S.VERSION = "Copy Town 2"
 S.LENGTH += .95                                   -- room for the last look at Mom
 S.NEWFACES = true
 S.OLD = { ok = "flat", mad = "angry", sad = "worried", cry = "cry", scared = "scared", shock = "oh", happy = "happy", smile = "smile", warm = "smile", grin = "happy", laugh = "laugh", joy = "joy", smirk = "smile", smug = "smile", frown = "frown", madfrown = "grumpy", teary = "worried", crying = "cry", sob = "cry", softcry = "cry", blink = "blink", sleep = "sleep", yell = "yell", rage = "yell", scream = "yell", gasp = "scared", meh = "annoyed", stare = "stare" }
@@ -111,7 +111,7 @@ local function town(root, models)
 	for _, s in { -1, 1 } do part(root, "Pavement", V(6, .6, 90), CF(s * 10, -.05, -10), RGB(204, 200, 206), Enum.Material.Concrete) end
 	part(root, "Square", V(60, .5, 30), CF(0, -.06, TZ), RGB(214, 202, 192), Enum.Material.Concrete)
 	local tower = put(root, models, "belltower", CF(0, 0, TZ), 180)
-	if tower then for _, d in tower:GetDescendants() do if d:IsA("BasePart") then local q = d.CFrame.Position; if q.Y > 29 and q.Y < 35.2 and math.abs(q.X) < 3.5 and math.abs(q.Z - TZ) < 4 and d.Size.Y < 9 then d.Parent = nil end end end end      -- its own bell can't swing
+	if tower then for _, d in tower:GetDescendants() do if d:IsA("BasePart") then local q = d.CFrame.Position; if q.Y > 27 and q.Y < 35.2 and math.abs(q.X) < 3.5 and math.abs(q.Z - TZ) < 4 and d.Size.Y < 9 then d.Parent = nil end end end end      -- its own bell can't swing
 	put(root, models, "cafe", CF(-22, 0, 4), -90); put(root, models, "red", CF(22, 0, 8), 0); put(root, models, "glass", CF(-22, 0, -18), 0); put(root, models, "cafe", CF(22, 0, -14), 90, nil); put(root, models, "tower", CF(24, 0, -38), 0); put(root, models, "red", CF(-24, 0, -40), 180)
 	for i = 0, 2 do for _, s in { -1, 1 } do put(root, models, "streetlamp", CF(s * 8.4, 0, 14 - i * 22), s > 0 and 0 or 180); planter(root, CF(s * 12, .2, 8 - i * 22)) end end
 	for _, m in MIRRORS do standing(root, CF(m[1], .2, m[2]) * ANG(0, rad(m[3]), 0)) end
@@ -677,6 +677,7 @@ function S.update(t)
 	end
 	-- day and night
 	S.clock = A.night and 0 or 13.6
+	S.exposure = A.night and (A.o ~= KIT or A.hideTable) and .75 or -.1      -- the dark rooms were too dark in the first recording
 	if A.night ~= S.wasNight then S.wasNight = A.night; local c = A.night and RGB(24, 32, 78) or RGB(120, 190, 240); for _, w in S.windows do w.Color = c; for _, d in w:GetDescendants() do if d:IsA("Frame") then d.BackgroundColor3 = c end end end end
 	-- a little swing at the start of every shot, and a tiny sway after it, so cuts flow into each other
 	local s = t - t0

@@ -84,10 +84,52 @@ local function actor(model, parent)
 end
 local ZERO = { 0, 0, 0 }
 local function rot(r) return ANG(rad(r[1]), rad(r[2]), rad(r[3])) end
+-- Three small plates bent around the round head: left eye, right eye, mouth. A drawing is 256 wide and high.
+local PLATE_W, PLATE_X = 116, { 78, 178, 128 }
+local function facePlates(a)
+	local head = a.model:FindFirstChild("Head")
+	local k = head.Size.Y                    -- 1 for a normal head
+	local px, out = 1.22 * k / 256, .645 * k
+	local set = { sets = {} }
+	for i, x in PLATE_X do
+		local turn = (x - 128) * px / out
+		local p = part(a.model, "FacePlate" .. i, V(PLATE_W * px, 256 * px, .02), head.CFrame, RGB(255, 255, 255))
+		p.Transparency, p.CastShadow, p.CanTouch, p.CanQuery, p.Massless, p.Anchored = 1, false, false, false, true, false
+		local w = Instance.new("Motor6D")
+		w.Name, w.Part0, w.Part1, w.C0, w.Parent = "FaceJoint", head, p, ANG(0, turn, 0) * CF(0, 0, -out), head
+		set[i] = p
+	end
+	return set
+end
+local function drawFace(plates, shapes)
+	local list = {}
+	for i, p in ipairs(plates) do
+		local g = Instance.new("SurfaceGui")
+		g.Name, g.Face, g.SizingMode, g.CanvasSize, g.LightInfluence, g.MaxDistance = "FaceDrawing", Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(PLATE_W * 4, 1024), 1, 0
+		for z, q in shapes do
+			if (q[2] > 140 and math.abs(q[1] - 128) < 44 and 3 or q[1] < 128 and 1 or 2) == i then
+				local f = Instance.new("Frame")
+				f.AnchorPoint, f.Position, f.Size = Vector2.new(.5, .5), UDim2.fromScale((q[1] - PLATE_X[i]) / PLATE_W + .5, q[2] / 256), UDim2.fromScale(q[3] / PLATE_W, q[4] / 256)
+				f.Rotation, f.BackgroundColor3, f.BackgroundTransparency, f.BorderSizePixel, f.ZIndex = q[5], RGB(q[6], q[7], q[8]), q[9], 0, z
+				if q[10] == 1 then local c = Instance.new("UICorner"); c.CornerRadius, c.Parent = UDim.new(.5, 0), f end
+				f.Parent = g
+			end
+		end
+		g.Parent = p
+		table.insert(list, g)
+	end
+	return list
+end
 local function setFace(a, name)
 	if a.shown == name then return end
 	a.shown, a.face.Name = name, "face_" .. name
-	if S.PICTURES and S.PICTURES[name] then a.face.TextureContent = S.PICTURES[name]; return end      -- our own drawn faces (faces/draw.py)
+	if S.SHAPES and S.SHAPES[name] then      -- our own drawn faces (faces/draw.py): shapes on see-through plates in front of the head
+		a.face.Transparency = 1
+		a.plates = a.plates or facePlates(a)
+		for n, set in a.plates.sets do for _, g in set do g.Enabled = n == name end end
+		if not a.plates.sets[name] then a.plates.sets[name] = drawFace(a.plates, S.SHAPES[name]) end
+		return
+	end
 	a.face.Texture = "rbxassetid://" .. string.format("%d", S.FACES[name] or S.FACES[S.OLD and (S.OLD[name] or S.OLD[name:match("^%a+")]) or "flat"] or S.FACES.flat)
 end
 -- p: at (on the floor), yaw, up, and bends in degrees {forward, twist, out}
