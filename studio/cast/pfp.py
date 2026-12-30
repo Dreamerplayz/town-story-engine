@@ -45,14 +45,14 @@ for p in h.data.polygons: p.use_smooth=True
 k=40;v=[];u=[]
 for a in range(k+1):
     t=math.radians(-58+116*a/k)
-    for zz in (0,1): v.append((.604*math.sin(t),-.604*math.cos(t),1.0+1.2*zz)); u.append((a/k,zz))
+    for zz in (0,1): v.append((.604*math.sin(t),-.604*math.cos(t),1.01+1.0*zz)); u.append((a/k,(.14+1.0*zz)/1.14))
 mesh(v,[(2*a,2*a+2,2*a+3,2*a+1) for a in range(k)],u,mat(F+face+".png",s),True)
 for p in r["acc"]:
-    a=np.load(p); q=a["v"]; w=np.stack([-q[:,0],q[:,2],q[:,1]+2.2],1); uv=a["u"].copy(); uv[:,1]=1-uv[:,1]; mesh(w,a["f"],uv,mat(str(a["t"]) or None,(.6,.6,.6)),True)
+    a=np.load(p); q=a["v"]; drop=float(os.environ.get("DROP","0")); w=np.stack([-q[:,0]*1.06,q[:,2]*1.06,q[:,1]*1.04+2.2-drop],1); uv=a["u"].copy(); uv[:,1]=1-uv[:,1]; mesh(w,a["f"],uv,mat(str(a["t"]) or None,(.6,.6,.6)),True)
 def light(loc,e,size,col=(1,1,1)):
     l=bpy.data.lights.new("l","AREA"); l.energy=e; l.size=size; l.color=col; o=bpy.data.objects.new("l",l); sc.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector((0,0,1.4))-Vector(loc)).to_track_quat("-Z","Y").to_euler()
 light((-4,-6,6),520,3,(1,.96,.9)); light((5,-5,2),160,5,(.85,.92,1)); light((3,5,5),500,3); light((-4,5,3),300,3)
 w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.9,.95,1,1); w.node_tree.nodes["Background"].inputs[1].default_value=.45
-cd=bpy.data.cameras.new("c"); cd.lens=84; cam=bpy.data.objects.new("c",cd); sc.collection.objects.link(cam); cam.location=(-1.9,-9.3,2.0); cam.rotation_euler=(Vector((.1,0,1.62))-cam.location).to_track_quat("-Z","Y").to_euler(); sc.camera=cam
+cd=bpy.data.cameras.new("c"); cd.lens=94; cam=bpy.data.objects.new("c",cd); sc.collection.objects.link(cam); cam.location=(-1.9,-9.3,2.0); cam.rotation_euler=(Vector((-.02,0,1.56))-cam.location).to_track_quat("-Z","Y").to_euler(); sc.camera=cam
 sc.render.engine="CYCLES"; sc.cycles.samples=int(os.environ.get("SPP","40")); sc.cycles.max_bounces=3; sc.cycles.transparent_max_bounces=8; sc.cycles.use_denoising=False; sc.view_settings.view_transform="Standard"; sc.render.film_transparent=True
 n=int(os.environ.get("RES","1080")); sc.render.resolution_x=sc.render.resolution_y=n; sc.render.image_settings.color_mode="RGBA"; sc.render.filepath=out; bpy.ops.render.render(write_still=True)
