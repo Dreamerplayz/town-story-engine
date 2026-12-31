@@ -143,7 +143,7 @@ def _(t,T,u):
 def _(t,T,u):
     town("night",stop=1); snowfall((0,-66,24),T)
     for i,n in enumerate(FO): x=-27+i*4.9; ACT[n].pose((x,-76-(i%2)*1.5,gz(x,-76)),180,"smile",arms=((6,8),(60,6)),head=(50,0,0)); hold(n)
-    cam((0,-73,mix(60,56,out(t*4))-2*u),(0,-64.6,0),20,.1,None,.5*math.exp(-9*t),T)
+    cam((0,-73,mix(70,66,out(t*4))-2*u),(0,-64.6,0),20,.1,None,.5*math.exp(-9*t),T)
 def night_giant(y,z,face,lit,x=0,**k): town("night",glassy=True,stop=1); SKY.hide_render=True; big((x,y,z),face,lit=lit,**k); world((.045,.085,.24),.5)
 GLOW=[prop(ball((x*.24,-.6,.68),.13,flat((255,244,214),2.4),(1,.25,1.5),par=BIG.neck)) for x in (-1,1)]
 def dark(blink=False):      # only a black shape with two shining eyes in front of a moonlit wall
@@ -153,17 +153,17 @@ def dark(blink=False):      # only a black shape with two shining eyes in front 
 def crowd(T,f="fear"):
     for i,n in enumerate(("Pink","Grey","Mayor","Stripe","Dad","Baker")): x=(-11,-7.4,-4,5.2,8.6,12)[i]; ACT[n].pose((x,-76.5-(i%2)*1.6,gz(x,-77)),180-x*5+(24 if i%2 else -30),f,arms=((10,16),(60,8)),head=(16,0,0)); hold(n)
 @S(55.25)
-def _(t,T,u): e=ease(u); night_giant(mix(-13,-8.4,e),0,"stare",.0,hat=False); dark(t<.35 or .95<t<1.07); crowd(T); snowfall((0,-72,0),T); cam((1,-61.5,3),(0,-84,mix(9,13,e)),18,.05,(0,-77,4.4),.08*(math.sin(T*9)>.8),T)
+def _(t,T,u): e=ease(u); night_giant(mix(-13,-8.4,e),0,"stare",.0,hat=False); dark(t<.35 or .95<t<1.07); crowd(T); snowfall((0,-72,0),T); cam((1,-61.5,3),(0,-84,mix(5.5,6.5,e)),18,.05,(0,-77,4.4),.08*(math.sin(T*9)>.8),T)
 @S(56.97)
-def _(t,T,u): e=back(t/.45); night_giant(mix(-8.4,-6,e),0,"stare",.0,hat=False); dark(); crowd(T,"dread"); snowfall((0,-72,0),T); cam((0,-63.5,3),(0,-84,15),19,.05,(0,-77,4.4),.4*math.exp(-6*t),T)
+def _(t,T,u): e=back(t/.45); night_giant(mix(-8.4,-6,e),0,"stare",.0,hat=False); dark(); crowd(T,"dread"); snowfall((0,-72,0),T); cam((0,-63.5,3),(0,-84,7.4),19,.05,(0,-77,4.4),.4*math.exp(-6*t),T)
 @S(57.62)
-def _(t,T,u): e=back(t/.45); night_giant(mix(-6,-3.9,e),-.1,"stare",.0,hat=False); dark(); crowd(T,"scream"); snowfall((0,-72,0),T); cam((0,-65.5,3),(0,-84,17),20,.05,(0,-77,4.4),.5*math.exp(-6*t),T)
+def _(t,T,u): e=back(t/.45); night_giant(mix(-6,-3.9,e),-.1,"stare",.0,hat=False); dark(); crowd(T,"scream"); snowfall((0,-72,0),T); cam((0,-65.5,3),(0,-84,8.6),20,.05,(0,-77,4.4),.5*math.exp(-6*t),T)
 @S(58.67)
 def _(t,T,u): night_giant(-3.9,1.75,"stare",1); K.pose((-2.2,-84,gz(-2,-84)),24,"shocked",head=(24,0,0),arms=((8,18),(8,18))); snowfall((0,-78,0),T); hh=mix(3.2,4.3,u); cam((0,-69,4),(0,-3.9/gs,(FL+hh)/gs),25,.05,(0,-150,30))
 @S(59.97)
-def _(t,T,u): night_giant(-3.9,.2,"stare",1); K.pose((-2.6,-85,gz(-2,-86)),150,"shock_flat",arms=((8,18),(8,18))); snowfall((0,-78,0),T); e=ease(u); cam((mix(-3,3,e),-71,4),(0,-3.9/gs,(FL+6.25)/gs),32,.02,(0,-3.3/gs,60))
+def _(t,T,u): night_giant(-3.9,.2,"stare",1); K.pose((-2.6,-85,gz(-2,-86)),150,"shock_flat",arms=((8,18),(8,18))); snowfall((0,-78,0),T); e=ease(u); cam((mix(-3,3,e),-71,4),(0,-3.9/gs,(FL+5.45)/gs),30,.02,(0,-3.3/gs,60))
 @S(61.12)
-def _(t,T,u): night_giant(-3.5,-.12,"gasp",1.15); K.pose((-3,-79.6,gz(-3,-79)),180-20,"gasp",arms=((14,30),(14,30)),sq=1+.1*math.exp(-6*t)*math.cos(t*24)); point(2,(1.5,-73,5),240,(1,.8,.6),1); snowfall((0,-76,0),T); cam((.8,mix(-67.6,-68.6,out(t*3)),3.1),(-.4,-95,14.4),mix(17,18.4,out(t*3)),.08,(-3,-79,4),.4*math.exp(-8*t),T)
+def _(t,T,u): night_giant(-3.5,-.12,"gasp",1.15); K.pose((-3,-79.6,gz(-3,-79)),180-20,"gasp",arms=((14,30),(14,30)),sq=1+.1*math.exp(-6*t)*math.cos(t*24)); point(2,(1.5,-73,5),240,(1,.8,.6),1); snowfall((0,-76,0),T); cam((.8,mix(-67.6,-68.6,out(t*3)),3.1),(-.4,-95,8.6),mix(17,18.4,out(t*3)),.08,(-3,-79,4),.4*math.exp(-8*t),T)
 @S(62.25)
 def _(t,T,u): town("night"); snowfall((0,-76,0),T,.6); K.pose((0,-76,gz(0,-76)),0,"shock_flat" if not .62<t<.74 else "blink",arms=((6,8),(6,8)),head=(4,0,0)); point(0,(2,-81,6),420,(1,.72,.45),1); cam((0,mix(-83.4,-81.4,ease(u)),4.8),(0,-76,4.8),22,.08,(0,-76.6,4.7))
 @S(63.67)
@@ -202,9 +202,9 @@ def _(t,T,u): town("sun"); MA.pose((12.4,8,0),-90,"crying" if int(T*5)%2 else "s
 @S(86.6)
 def _(t,T,u): town("sun"); d=max(0,t-.62); MSNOW.location.z=-min(13,14*d*d); MA.pose((10.6,3.6,0),mix(100,228,ease((t-1.1)*4)),"shock_o" if t<1.2 else "joy",arms=((8,10),(8,10)) if t<1.2 else ((30,140),(30,140)),up=abs(math.sin(T*10))*.4*(t>1.2)); cam((mix(.8,-.8,u),12.2,5.2),(17,6,6.4),19,.05,(16,7,6),.22*math.exp(-5*(t-1.1)) if t>1.1 else 0,T)
 @S(88.55)
-def _(t,T,u): room("day",T=T,flake=0); w=22*math.sin(T*13); TI.pose((.10,-1.1,gz(6,-65)*gs),180-10,"joy",arms=((8,10),(20,140+w))); K.pose((-.15,-3.05,FL+.12),180,"joy",arms=((8,10),(24,142+w)),lean=5,head=(-5,0,5)); point(0,(.3,-.7,.35),.55,(1,.86,.7),.1); cam((.20,-.79,.062),(-.0,-1.6,.21),18,.0035,(.10,-1.1,.07))
+def _(t,T,u): room("day",T=T,flake=0); w=22*math.sin(T*13); TI.pose((.10,-1.1,gz(6,-65)*gs),180-10,"joy",arms=((8,10),(20,140+w))); K.pose((-.15,-3.05,FL+.12),180,"joy",arms=((8,10),(24,142+w)),lean=5,head=(-5,0,5)); point(0,(.3,-.7,.35),.55,(1,.86,.7),.1); cam((.20,-.79,.062),(-.0,-1.6,.12),18,.0035,(.10,-1.1,.07))
 @S(90.77)
-def _(t,T,u): town("sun",glassy=True); SKY.hide_render=True; w=22*math.sin(T*13); big((0,-3.5,-.1),"laugh",lit=1.1,arms=((8,10),(24,142+w)),head=(-6,0,4*math.sin(T*6))); K.pose((-3,-79.6,gz(-3,-79)),160,"laugh",arms=((8,10),(20,140-w))); ACT["Denim"].pose((3.8,-82,gz(3.8,-82)),190,"smile",arms=((8,10),(20,140+w))); cam((.6,-67.4,3.2),(0,-95,14),17.5,.07,(-2,-80,4))
+def _(t,T,u): town("sun",glassy=True); SKY.hide_render=True; w=22*math.sin(T*13); big((0,-3.5,-.1),"laugh",lit=1.1,arms=((8,10),(24,142+w)),head=(-6,0,4*math.sin(T*6))); K.pose((-3,-79.6,gz(-3,-79)),160,"laugh",arms=((8,10),(20,140-w))); ACT["Denim"].pose((3.8,-82,gz(3.8,-82)),190,"smile",arms=((8,10),(20,140+w))); cam((.6,-67.4,3.2),(0,-95,8.8),17.5,.07,(-2,-80,4))
 @S(92.67)
 def _(t,T,u):
     town("sun")
@@ -217,7 +217,7 @@ def _(t,T,u): room("day",T=T,flake=0); y=mix(-14.5,-5.6,u); GI.walk((mix(3,1.9,u
 @S(97.72)
 def _(t,T,u): e=ease(t/.8); room("day",T=T,flake=0); GI.pose((0,mix(-4.6,-2.6,e),FL+.75),180,"happy~" if t>.45 else "surprised" if False else "ok_o",k=.86,arms=((60+20*e,mix(20,-4,e)),)*2,head=(-6,0,8*math.sin(t*3)),lean=8*e,T=T); cam((.35,2.1-.25*u,.78),(0,-1.6,.5),20,.022,(0,-1.9,.6))
 @S(99.7)
-def _(t,T,u): town("sun",glassy=True); SKY.hide_render=True; big((0,-3.1,.15),"grin",BG_,lit=1.1,arms=((78,-2),(78,-2)),head=(-4,0,6+5*math.sin(t*9))); K.pose((-2.6,-79.6,gz(-3,-79)),180-20,"shocked",arms=((14,40),(14,40)),head=(0,0,0)); cam((.8,-67.6,3.1),(-.2,-95,14),17.5,.07,(-3,-80,4),.03,T)
+def _(t,T,u): town("sun",glassy=True); SKY.hide_render=True; big((0,-3.1,.15),"grin",BG_,lit=1.1,arms=((78,-2),(78,-2)),head=(-4,0,6+5*math.sin(t*9))); K.pose((-2.6,-79.6,gz(-3,-79)),180-20,"shocked",arms=((14,40),(14,40)),head=(0,0,0)); cam((.8,-67.6,3.1),(-.2,-95,8.8),17.5,.07,(-3,-80,4),.03,T)
 @S(100.36)
 def _(t,T,u): town("sun"); snowfall((0,-20,3),T*1.5,2.5,1.5); shake(T,1.1); [tumble(n,T,i,(0,-12)) for i,n in enumerate(FO[:9])]; put(COW,(6*math.sin(T*2),-22,9+3*math.sin(T*3)),(T*200,T*90,40)); K.pose((.3*math.sin(T*20),-36,3+.8*math.sin(T*9)),20*math.sin(T*8),"scream",arms=((90,100+30*math.sin(T*20)),(90,100-30*math.sin(T*20))),legs=(30*math.sin(T*18),-30*math.sin(T*18)),roll=26*math.sin(T*6)); cam((0,-46.5,6),(0,-20,8),18,.05,(0,-36,7),.4,T,8*math.sin(T*7))
 END=101.3
