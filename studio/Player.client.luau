@@ -58,6 +58,12 @@ local Lighting = game:GetService("Lighting")
 local dof, mood = Instance.new("DepthOfFieldEffect"), Instance.new("ColorCorrectionEffect")
 for k, v in Scene.LIGHT or {} do Lighting[k] = v end
 dof.Enabled, dof.FarIntensity, dof.NearIntensity, dof.Parent, mood.Parent = false, .14, .06, Lighting, Lighting
+if Scene.LOOKS then      -- glow and soft background, if the scene asks for its own
+	local b = Lighting:FindFirstChildWhichIsA("BloomEffect")
+	for k, v in Scene.LOOKS.bloom or {} do if b then b[k] = v end end
+	for k, v in Scene.LOOKS.dof or {} do dof[k] = v end
+end
+local mooded
 local cam, start = workspace.CurrentCamera, os.clock()
 local SLOW, FAST, slow = 3, 3, false
 local function record() start, slow = os.clock() + 10, true end
@@ -73,6 +79,7 @@ Run:BindToRenderStep("Film", Enum.RenderPriority.Camera.Value + 1, function()
 	local cf, fov, focus, tint = Scene.update(t)
 	if Scene.clock and Lighting.ClockTime ~= Scene.clock then Lighting.ClockTime = Scene.clock end
 	Lighting.ExposureCompensation = Scene.exposure or -.1
+	if Scene.moodProps ~= mooded then mooded = Scene.moodProps; for k, v in mooded or {} do Lighting[k] = v end end
 	cam.CameraType, cam.FieldOfView, cam.CFrame = Enum.CameraType.Scriptable, fov or Scene.FOV, cf
 	if focus then dof.Enabled, dof.FocusDistance, dof.InFocusRadius = true, focus, math.max(10, focus * .9) end
 	mood.TintColor, mood.Saturation, mood.Brightness = tint and tint[1] or Color3.new(1, 1, 1), tint and tint[2] or 0, tint and tint[3] or 0

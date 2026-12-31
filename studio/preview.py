@@ -5,7 +5,7 @@ src, out, *many = sys.argv[sys.argv.index("--")+1:]
 R = Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))
 M = lambda c: R @ Matrix(((c[3],c[4],c[5],c[0]),(c[6],c[7],c[8],c[1]),(c[9],c[10],c[11],c[2]),(0,0,0,1)))
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "STUDIO"; sh.color_type = "TEXTURE"; sh.show_cavity = True; sh.show_shadows = True; sc.display.light_direction = (.35, .45, .82); sh.shadow_intensity = .35; sc.view_settings.gamma = 1.0; sc.view_settings.exposure = 1.0
+sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading; sh.light = "STUDIO"; sh.color_type = "TEXTURE"; sh.show_cavity = True; sh.show_specular_highlight = False; sh.show_shadows = True; sc.display.light_direction = (.35, .45, .82); sh.shadow_intensity = .35; sc.view_settings.gamma = 1.0; sc.view_settings.exposure = 1.0
 sc.render.resolution_x, sc.render.resolution_y = 360, 640; sc.view_settings.view_transform = "Standard"
 def mesh(f, **k): f(**k); o = bpy.context.object; m = o.data; bpy.data.objects.remove(o); return m
 P = bpy.ops.mesh; cube = mesh(P.primitive_cube_add, size=1); ball = mesh(P.primitive_uv_sphere_add, radius=.5, segments=24, ring_count=12); cyl = mesh(P.primitive_cylinder_add, radius=.5, depth=1); disc = mesh(P.primitive_cylinder_add, radius=.5, depth=.01)
@@ -22,8 +22,13 @@ for i, f in ([(os.path.basename(p)[:4], json.load(open(p))[0]) for p in many] if
             if key not in MATS: MATS[key] = bpy.data.materials.new("c"); MATS[key].diffuse_color = (*lin(c), a)
             o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = MATS[key]
         return o
+    eye = Vector(f["cam"][:3]); fog = f.get("fog")
     for p in f["parts"]:
         m, s = M(p["cf"]), p["s"]
+        if fog and max(s) < 120:       # rough fog and night: things fade with distance, unlit things get darker
+            far = min(1, max(0, ((Vector(p["cf"][:3])-eye).length-fog[3])/(fog[4]-fog[3]))); dark = sum(fog[:3]) < 1.5
+            c = p["c"] if max(p["c"]) > .97 and p["n"] in ("Glass", "LampGlow", "Moon", "Star", "TallHead", "Hall", "PorchLight") else [v*k for v, k in zip(p["c"], (.62, .68, .9) if dark else (1, 1, 1))]
+            if p["n"] not in ("Moon", "Star"): p["c"] = [a*(1-far)+b*far for a, b in zip(c, fog)]
         if p["a"] < 1:
             if p["k"] == "Cylinder": g, z = cyl, Matrix.Rotation(math.pi/2, 4, "Y") @ Matrix.Diagonal((s[1], s[2], s[0], 1))
             elif p["k"] == "Head": g, z = cyl, Matrix.Rotation(math.pi/2, 4, "X") @ Matrix.Diagonal((1.25*s[1], 1.25*s[1], 1.25*s[1], 1))
@@ -45,5 +50,5 @@ for i, f in ([(os.path.basename(p)[:4], json.load(open(p))[0]) for p in many] if
         if p.get("text"):
             t = bpy.data.curves.new("t", "FONT"); t.body = p["text"]; t.align_x = t.align_y = "CENTER"; t.size = min(s[1]*.8, s[0]*1.5/max(map(len, p["text"].split("\n"))))
             put(t, m @ Matrix.Translation((0, 0, -s[2]/2-.02)) @ Matrix.Rotation(math.pi, 4, "Y"), p["ink"])
-    cd = bpy.data.cameras.new("c"); cd.sensor_fit = "VERTICAL"; cd.angle = math.radians(f.get("fov", 45)); cd.clip_end = 5000; cam = bpy.data.objects.new("c", cd); sc.collection.objects.link(cam); cam.matrix_world = M(f["cam"]); sc.camera = cam
+    cd = bpy.data.cameras.new("c"); cd.sensor_fit = "VERTICAL"; cd.angle = math.radians(f.get("fov", 45)); cd.clip_start = .1; cd.clip_end = 5000; cam = bpy.data.objects.new("c", cd); sc.collection.objects.link(cam); cam.matrix_world = M(f["cam"]); sc.camera = cam
     sc.render.filepath = "%s/s%s.png" % (out, i); bpy.ops.render.render(write_still=True)

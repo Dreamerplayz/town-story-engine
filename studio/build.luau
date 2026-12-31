@@ -66,7 +66,7 @@ local function dump(t)
 			table.insert(parts, q)
 		end
 	end
-	return { t = t, cam = nums(cam), fov = fov or S.FOV, cap = (S.caption(t)), parts = parts }
+	return { t = t, cam = nums(cam), fov = fov or S.FOV, cap = (S.caption(t)), fog = S.moodProps and { S.moodProps.FogColor.R, S.moodProps.FogColor.G, S.moodProps.FogColor.B, S.moodProps.FogStart, S.moodProps.FogEnd } or nil, parts = parts }
 end
 local frames = {}
 local movie = process.args[4]       -- a folder: also write every moment at 12 pictures a second
