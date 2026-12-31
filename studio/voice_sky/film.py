@@ -126,7 +126,7 @@ def _(t,T,u): vtown("rip",T); waist(T); rip((0,330,270),300); body("open",T=T,he
 @S(56.65)
 def _(t,T,u): vtown("rip",T,0); rip((0,330,215),300); body("open",p=(0,215,-40),k=27,T=T,head=(-10,0,0),book=88,arms=((30,mix(20,60,ease(u)),30),(30,mix(20,60,ease(u)),30))); cam((mix(-50,40,ease(u)),30,96),(mix(-14,12,ease(u)),215,100),26,.02,(0,185,100))
 @S(58.35)
-def _(t,T,u): vtown("rip",T,0); rip((0,330,215),300); e=back((t-1.42)/.5) if t>1.42 else 0; body("open" if t<1.95 else "angry" if False else "open",p=(0,215,-40),k=27,T=T,head=(mix(-34,-8,ease((t-.4)/1.2)),0,0),book=mix(86,12,cl(e) if e<1 else e)); point(0,(0,170,165),260000*cl(e),(1,.85,.6),8); cam((0,mix(-10,-20,u),mix(110,122,ease(u))),(0,215,mix(120,152,ease(t/1.4))),mix(26,32,ease(u)),.02,(0,190,165))
+def _(t,T,u): vtown("rip",T,0); rip((0,330,215),300); e=back((t-1.42)/.5) if t>1.42 else 0; body("open" if t<1.95 else "angry" if False else "open",p=(0,215,-40),k=27,T=T,head=(mix(-34,-8,ease((t-.4)/1.2)),0,0),book=mix(86,12,cl(e) if e<1 else e)); point(0,(0,170,165),70000*cl(e),(1,.85,.6),8); cam((0,mix(-10,-20,u),mix(110,122,ease(u))),(0,215,mix(120,152,ease(t/1.4))),mix(26,32,ease(u)),.02,(0,190,165))
 @S(60.8)
 def _(t,T,u): vtown("rip",T); waist(T); rip((0,330,270),300); e=back(t/.6); body("open",T=T,arms=((38,20+58*e,60),(38,20+58*e,60)),head=(-20,0,6*sin(t*2))); K.pose((0,-34,.1),180,"shocked",arms=((10,22),(10,22)),head=(24,0,0)); flash(t,1,6); cam((-2,-47+2*u,2.8),(0,40,33),15,.02,(0,-34,4),.25*math.exp(-6*t),T)
 @S(62.95)
