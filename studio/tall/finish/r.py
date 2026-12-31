@@ -15,7 +15,7 @@ def cap(s):
         cache[s]=(o[...,None]/255.,np.array(l)[...,None]/255.,w)
     return cache[s]
 D=np.array([34,14,8.]); BL=np.array([250,186,116.]); WH=np.array([255,250,246.]); X=np.arange(W)
-F0=max(ST,int(ST+1.5*a)-2); src=subprocess.Popen(["ffmpeg","-v","error","-i","rec.mp4","-vf",f"trim=start_frame={F0}:end_frame={int(ST+1.5*b)+4},setpts=PTS-STARTPTS,crop={CW}:{CH}:{X0}:{Y0}","-fps_mode","passthrough","-f","rawvideo","-pix_fmt","bgr24","-"],stdout=subprocess.PIPE)
+F0=max(ST,int(ST+1.5*a)-2); src=subprocess.Popen(["ffmpeg","-v","error","-i","rec.mp4","-vf",f"trim=start_frame={F0}:end_frame={int(ST+1.5*b)+4},setpts=PTS-STARTPTS,format=bgr24,crop={CW}:{CH}:{X0}:{Y0}","-fps_mode","passthrough","-f","rawvideo","-pix_fmt","bgr24","-"],stdout=subprocess.PIPE)
 enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","60","-i","-","-vf","format=yuv420p","-c:v","libx264","-threads","1","-preset","veryfast","-crf","20",f"part{P}.mp4"],stdin=subprocess.PIPE)
 buf={}; nx=F0; rng=np.random.default_rng(1); NZ=[rng.normal(0,.8,(H,W,1)).astype(np.float32) for _ in range(4)]; n=0
 def get(m):
