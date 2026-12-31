@@ -74,10 +74,10 @@ def facemat(name,skin):
     k=(name,skin)
     if k not in fm: fm[k]=tmat(FACES+name+".png",lin(SK[skin]))
     return fm[k]
-ACT={}
+ACT={}; NOW=[0]
 class Actor:
     def __init__(s,key,look=None,scale=1):
-        r=R1[look or key]; s.skin=r["skin"]; c=lin(SK[s.skin]); ACT[key]=s; s.k=scale; s.root=E(); s.root.rotation_mode="XYZ"; s.body=E((0,0,3),s.root); s.neck=E((0,0,1),s.body)
+        r=R1[look or key]; s.skin=r["skin"]; c=lin(SK[s.skin]); ACT[key]=s; s.k=scale; s.ph=len(ACT)*1.7; s.root=E(); s.root.rotation_mode="XYZ"; s.body=E((0,0,3),s.root); s.neck=E((0,0,1),s.body)
         sm,pm=tmat(r["shirt"],c),tmat(r["pants"],c); cloth(0,2,FR["T"],tmat(r["pants"],c,r["shirt"]),s.body)
         s.arm=[E((x,0,.5),s.body) for x in (-1.52,1.52)]; s.leg=[E((x,0,-1),s.body) for x in (-.5,.5)]
         for i,j in enumerate(("A","B")): cloth(-.5,1,FR[j],sm,s.arm[i]); cloth(-1,1,FR[j],pm,s.leg[i])
@@ -100,7 +100,8 @@ class Actor:
         for a,(f,o),g in zip(s.arm,arms,(1,-1)): a.rotation_euler=(rad(f)*-1,rad(o)*g,0)
         for l,f in zip(s.leg,legs): l.rotation_euler=(rad(-f),0,0)
         s.neck.rotation_euler=(rad(-head[0]),rad(head[2]),rad(head[1]))
-        if face.endswith("~"): face=face[:-1]+("_flat","_talk","_o","_talk")[int(T*9.5)%4]
+        w=NOW[0]*2.2+s.ph; s.neck.rotation_euler[1]+=rad(1.6*math.sin(w)); s.body.location.z+=.02*math.sin(w*1.3)
+        if face.endswith("~"): j=abs(math.sin(T*9.5)); s.body.location.z+=.07*j; s.neck.rotation_euler[0]-=rad(4*j); face=face[:-1]+("_flat","_talk","_o","_talk")[int(T*9.5)%4]
         s.face.data.materials[0]=facemat(face,s.skin)
     def walk(s,p,yaw,T,speed=9,amp=38,**k):
         w=math.sin(T*speed); k.setdefault("arms",((w*amp,5),(-w*amp,5))); s.pose(p,yaw,legs=(-w*amp,w*amp),up=abs(math.cos(T*speed))*.16-.05,T=T,**k)
@@ -225,7 +226,7 @@ def cam(p,look,lens=20,ap=.06,focus=None,shake=0,T=0,roll=0):
     if shake: p=p+V((math.sin(T*41)+math.sin(T*67),math.sin(T*53+1),math.sin(T*47+2)+math.sin(T*71)))*shake*.5; roll+=math.sin(T*38)*shake*3
     co.location=p; q=(look-p).to_track_quat("-Z","Y"); co.rotation_euler=(q.to_matrix()@Mx.Rotation(rad(roll),3,"Z")).to_euler(); cd.lens=lens; f=focus if isinstance(focus,(int,float)) else (V(focus)-p).length if focus is not None else (look-p).length; cd.dof.focus_distance=f; cd.dof.aperture_fstop=lens/1000/(2*ap)
 def sun(e,c,rot,ang=.03): SUN.data.energy=e; SUN.data.color=c; SUN.data.angle=ang; SUN.rotation_euler=[rad(a) for a in rot]; SUN.hide_render=e<=0
-def area(i,p,look,e,c,size): l=AR[i]; l.data.energy=e; l.data.color=c; l.data.size=size; l.location=p; l.rotation_euler=(V(look)-V(p)).to_track_quat("-Z","Y").to_euler(); l.hide_render=False
+def area(i,p,look,e,c,size,sp=180): l=AR[i]; l.data.energy=e; l.data.color=c; l.data.size=size; l.data.spread=rad(sp); l.location=p; l.rotation_euler=(V(look)-V(p)).to_track_quat("-Z","Y").to_euler(); l.hide_render=False
 def point(i,p,e,c=(1,.6,.26),size=.4): l=PT[i]; l.data.energy=e; l.data.color=c; l.data.shadow_soft_size=size; l.location=p; l.hide_render=False
 def world(c,k): BG.inputs[0].default_value=(*c,1); BG.inputs[1].default_value=k
 def sky(a,b): skyc.inputs[6].default_value=(*a,1); skyc.inputs[7].default_value=(*b,1)
@@ -257,7 +258,7 @@ def solid(on):      # as a giant's world the bedroom must not block the light
 def giant(): solid(False); iR.hide_render=False; iR.scale=(1/gs,)*3; iR.location=(0,0,0)
 def room(mood,globe=(0,0,0),rot=(0,0,0),stop=False,flake=1,T=0,town_on=True):
     solid(True); iR.hide_render=False; iR.scale=(1,1,1); sun(0,(1,1,1),(0,0,0)); e=V(globe); r=[rad(a) for a in rot]
-    iG.hide_render=False; iG.location=e; iG.rotation_euler=r; GR2.location=e; GR2.rotation_euler=r; mT.hide_render=not town_on; mS.hide_render=not stop
+    iG.hide_render=False; iG.scale=(1,1,1); iG.location=e; iG.rotation_euler=r; GR2.location=e; GR2.rotation_euler=r; mT.hide_render=not town_on; mS.hide_render=not stop
     if stop:
         for a,b in SL: a.hide_render=b.hide_render=False
     if flake:
