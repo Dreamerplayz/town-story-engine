@@ -23,8 +23,8 @@ enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr
 for k in range(a,b):
     f=cv2.imread(D+"/%05d.jpg"%k)
     if f is None: miss+=1; f=last
-    last=f; f=f.astype(np.float32); h=np.clip(f-168,0,87)*1.5; h=cv2.resize(h,(144,256),interpolation=cv2.INTER_AREA); g=cv2.GaussianBlur(h,(0,0),2.5)*.10+cv2.GaussianBlur(h,(0,0),10)*.10
-    f=cv2.resize(f,(W,H),interpolation=cv2.INTER_LANCZOS4); f=cv2.addWeighted(f,1.75,cv2.GaussianBlur(f,(0,0),1.9),-.75,0); Y=(f@np.array([.11,.59,.3],np.float32))[...,None]; f=Y+(f-Y)*1.16; x=np.clip(f/255,0,1); f=255*(x*.62+(x*x*(3-2*x))*.38)*1.045; f=(f+cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR))*VIG+NZ[k%5]; T=k/F; s=""
+    last=f; big=f.shape[1]==W; f=f.astype(np.float32); h=np.clip(f-168,0,87)*(.5 if big else 1.5); h=cv2.resize(h,(144,256),interpolation=cv2.INTER_AREA); g=cv2.GaussianBlur(h,(0,0),2.5)*.10+cv2.GaussianBlur(h,(0,0),10)*.10
+    f=f if big else cv2.resize(f,(W,H),interpolation=cv2.INTER_LANCZOS4); f=f if big else cv2.addWeighted(f,1.75,cv2.GaussianBlur(f,(0,0),1.9),-.75,0); Y=(f@np.array([.11,.59,.3],np.float32))[...,None]; f=Y+(f-Y)*1.16; x=np.clip(f/255,0,1); f=255*(x*.62+(x*x*(3-2*x))*.38)*1.045; f=(f+cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR))*VIG+NZ[k%5]; T=k/F; s=""
     for i,(p,q,c) in enumerate(C):
         if p<=T<min(q,C[i+1][0] if i+1<len(C) else 1e9): s=c; break
     if s:

@@ -18,3 +18,10 @@ def page(name,eye,side,mouth=None):
     if eye=="shut": d.arc((cx-130,cy-90,cx+130,cy+110),10,170,fill=I,width=36)
     im.save(p); return p
 for e in ("open","angry","wide","shut"): page(e,e,0); page(e,e,1)
+# the list of towns the kid grabs, and the red stamp
+from PIL import ImageFont
+F="/home/user/cocajolaoffical/town-story-engine/assets/fonts/Montserrat-900.ttf"
+TOWNS=["THE TALL ONE","THE COPY TOWN","THE SNOW GLOBE","VENDING MACHINE","PAPER TOWN","CLAY TOWN","PIXEL TOWN","COMIC TOWN"]
+im=Image.new("RGB",(1000,1700),(255,240,206)); d=ImageDraw.Draw(im); I=(44,26,64); d.text((500,110),"TOWNS TO BEAT",font=ImageFont.truetype(F,92),fill=I,anchor="mm"); d.line((90,185,910,185),fill=I,width=8)
+for i,t in enumerate(TOWNS): y=275+i*140; d.text((90,y),str(i+1)+".",font=ImageFont.truetype(F,50),fill=(150,110,80),anchor="lm"); d.text((170,y),t,font=ImageFont.truetype(F,50),fill=I,anchor="lm"); d.line((90,y+62,910,y+62),fill=(222,200,160),width=4)
+d.text((90,1560),"9.",font=ImageFont.truetype(F,64),fill=(150,110,80),anchor="lm"); im0=im.copy(); e=ImageDraw.Draw(im0); r=random.Random(3); [e.ellipse((x-q,y-q*.8,x+q,y+q*.8),fill=I) for x,y,q in [(200+i*42+r.randint(-8,8),1560+r.randint(-14,14),r.randint(30,52)) for i in range(13)]]; im0.save(TMP+"list0.png"); d.text((90,1560),"9.",font=ImageFont.truetype(F,64),fill=(150,110,80),anchor="lm"); d.text((180,1560),"FROG KID",font=ImageFont.truetype(F,104),fill=(176,24,40),anchor="lm"); d.line((180,1630,740,1630),fill=(176,24,40),width=10); im.save(TMP+"list.png")

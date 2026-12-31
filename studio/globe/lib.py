@@ -97,7 +97,7 @@ class Actor:
             for o in s.held: o.hide_render=True
     def pose(s,p,yaw=0,face="smile",arms=((0,4),(0,4)),legs=(0,0),head=(0,0,0),lean=0,roll=0,up=0,sq=1,k=None,T=0):     # arms: (forward, outward) degrees ; head: (up, turn, tilt)
         s.show(True); k=k or s.k; s.root.location=p; s.root.rotation_euler=(rad(-lean),rad(roll),rad(yaw)); s.root.scale=(k/sq**.5,k/sq**.5,k*sq); s.body.location=(0,0,3+up)
-        for a,(f,o),g in zip(s.arm,arms,(1,-1)): a.rotation_euler=(rad(f)*-1,rad(o)*g,0)
+        for a,q,g in zip(s.arm,arms,(1,-1)): a.rotation_euler=(rad(q[0])*-1,rad(q[1])*g,rad(q[2])*g if len(q)>2 else 0)     # a third number turns the arm inward
         for l,f in zip(s.leg,legs): l.rotation_euler=(rad(-f),0,0)
         s.neck.rotation_euler=(rad(-head[0]),rad(head[2]),rad(head[1]))
         w=NOW[0]*2.2+s.ph; s.neck.rotation_euler[1]+=rad(1.6*math.sin(w)); s.body.location.z+=.02*math.sin(w*1.3)

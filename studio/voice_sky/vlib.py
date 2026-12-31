@@ -73,7 +73,7 @@ def vground():
 vground(); VH=[]
 for i,(x,y,c,r) in enumerate(((-21,34,(255,170,110),(150,66,70)),(21,34,(120,190,230),(64,76,130)),(-21,14,(250,214,120),(70,120,116)),(21,14,(240,140,150),(120,60,90)),(-21,-6,(150,206,160),(170,90,60)),(21,-6,(190,160,230),(84,64,130)),(-21,-26,(250,236,214),(196,70,66)),(21,-26,(255,190,90),(90,80,76)))):
     SNOW=M(tuple(min(255,int(v*1.12)) for v in r),.8); h=house(c,i,True,r); h.location=(x,y,0); h.rotation_euler=(0,0,rad(90 if x<0 else -90)); h.scale=(1,)*3; VH.append(h)
-SNOW=M((120,70,70),.8); s_=school(); so_=group("school2",school); so_.location=(0,62,0); 
+SNOW=M((120,70,70),.8); so_=group("school2",school); so_.location=(0,62,0); 
 SNOW=PINE2; VP=[pine(h) for h in (8,11)]; SNOW=INK; VL=lamppost(); SNOW=_S
 for o in VP+[VL]: o.location=(0,0,-60)
 LEAF=[M(c,.9,bump=(1.6,.6)) for c in ((92,170,76),(120,190,80),(240,150,170))]
