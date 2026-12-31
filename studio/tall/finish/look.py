@@ -5,9 +5,13 @@ lo=np.percentile(K,12,axis=0).min(2); white=(lo>200).astype(np.uint8); n,l,s,_=c
 k=1+int(np.argmax(s[1:,4])); arrow=np.zeros((774,656),np.uint8); arrow[100:160,300:360]=(l==k)*255; core=arrow[Y0:Y0+CH,X0:X0+CW]>0; hole=cv2.dilate(np.maximum(arrow,np.roll(arrow,(4,3),(0,1))),np.ones((15,15),np.uint8))[Y0:Y0+CH,X0:X0+CW]; ys,xs=np.where(hole); box=(slice(ys.min()-14,ys.max()+15),slice(xs.min()-14,xs.max()+15))
 SKY={2,11,12,13,14,18,24,25,26,27,28,29,30,31,32,33,34,35,48,49}; NB=np.array([112,30,12],np.float32)
 yy,xx=np.mgrid[0:CH,0:CW].astype(np.float32); R=np.sqrt(((xx-CW/2)/(CW*.72))**2+((yy-CH*.47)/(CH*.66))**2); VIG=np.clip(1.08-.55*np.clip(R-.25,0,2)**1.5,.4,1.08)[...,None]
+try: MT=np.load("matte.npz"); K1=np.clip(MT["k"],0,1.02); K1[K1>.985]=1; C1=np.where(K1==1,0,MT["c"]); PH=cv2.dilate((K1<.45).astype(np.uint8),np.ones((2,2),np.uint8))
+except FileNotFoundError: MT=None
+def erase(p):
+    g=np.clip((p-C1[...,None])/np.maximum(K1,.4)[...,None],0,255).astype(np.uint8); return cv2.inpaint(g,PH,2,cv2.INPAINT_TELEA)
 def shot(n): return max(0,int(np.searchsorted(cut,n,"right"))-1)
 def clean(f,i):
-    if f[core].min(1).mean()>205: g=f[box].copy(); f=f.copy(); f[box]=cv2.inpaint(g,hole[box],4,cv2.INPAINT_TELEA)
+    if f[core].min(1).mean()>205: g=f[box].astype(np.float32); f=f.copy(); f[box]=erase(g)
     f=f.astype(np.float32); b,g,r=f[...,0],f[...,1],f[...,2]
     if i in SKY:
         m=((b-r>30)&(g-r>10)&(b>168)&(b-g>6)).astype(np.uint8); m[int(CH*(.95 if i in (28,30) else .72)):]=0; m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
