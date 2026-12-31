@@ -8,7 +8,8 @@ yy,xx=np.mgrid[0:CH,0:CW].astype(np.float32); R=np.sqrt(((xx-CW/2)/(CW*.72))**2+
 try: MT=np.load("matte.npz"); K1=np.clip(MT["k"],0,1.02); K1[K1>.985]=1; C1=np.where(K1==1,0,MT["c"]); PH=cv2.dilate((K1<.45).astype(np.uint8),np.ones((2,2),np.uint8))
 except FileNotFoundError: MT=None
 def erase(p):
-    g=np.clip((p-C1[...,None])/np.maximum(K1,.4)[...,None],0,255).astype(np.uint8); return cv2.inpaint(g,PH,2,cv2.INPAINT_TELEA)
+    g=np.clip((p-C1[...,None])/np.maximum(K1,.4)[...,None],0,255).astype(np.uint8); n=cv2.inpaint(g,PH,2,cv2.INPAINT_TELEA).astype(np.float32); o=cv2.inpaint(np.clip(p,0,255).astype(np.uint8),hole[box],4,cv2.INPAINT_TELEA).astype(np.float32)
+    d=cv2.dilate(cv2.GaussianBlur(np.abs(n-o).max(2),(0,0),1.),np.ones((3,3),np.uint8)); a=np.clip((d-24)/24,0,1)[...,None]; return n*a+o*(1-a)      # shapes: the exact way; plain sky and walls: smooth fill
 def shot(n): return max(0,int(np.searchsorted(cut,n,"right"))-1)
 def clean(f,i):
     if f[core].min(1).mean()>205: g=f[box].astype(np.float32); f=f.copy(); f[box]=erase(g)
