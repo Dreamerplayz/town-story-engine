@@ -51,6 +51,7 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 - **The picture shows what the line says:** every object, place and action a line names is on screen. `check`
   enforces it.
 - **No overlaps, no back-of-head shots, nothing blocked or tiny.** `check` reports all of it.
+- **Big towns, always (the user's wish):** every new town is about as big as the one in `studio/nosleep/nlib.py`: a real town with a busy centre, curvy neighbourhood roads, hundreds of houses, landmarks and lots of different people (about 50). Reuse that builder, but give each town its own look.
 - If the user gives their own script, use it word for word unless they ask for changes.
 - You cannot hear the audio. Say so, and ask the user to listen to the voice and music.
 
