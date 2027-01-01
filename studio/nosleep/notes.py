@@ -16,6 +16,7 @@ d.ellipse((880,1330,900,1380),fill=(40,60,150)); d.ellipse((980,1330,1000,1380),
 b=paper((246,230,194)); d=ImageDraw.Draw(b); f=ImageFont.truetype("/home/user/cocajolaoffical/town-story-engine/assets/fonts/Montserrat-800.ttf",62); g=ImageFont.truetype("/home/user/cocajolaoffical/town-story-engine/assets/fonts/Montserrat-900.ttf",50)
 d.text((W/2,120),"THE TOWN WHERE NOBODY SLEEPS",font=g,fill=(120,60,70),anchor="mm"); d.line((150,175,W-150,175),fill=(120,60,70),width=6); y=240
 for l in ("In this town, if you","fall asleep, you wake up","as someone else.","","The mailman takes a nap.","The dog delivers the mail.","The kid eats three","ice creams at once.","They sit on the swings.","The sun goes down."): d.text((130,y),l,font=f,fill=(50,36,60)); y+=104 if l else 50
+b.save(S+"note_c.png")      # the same page without its last line, so the ending is not given away early
 d.text((130,1390),"Grandpa does not wake up.",font=f,fill=(190,24,40)); b.save(S+"note_b.png")
 
 for s in (0,1):      # pages of the book in the clouds: soft grey writing
