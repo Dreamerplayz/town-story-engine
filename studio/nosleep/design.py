@@ -16,7 +16,7 @@ def face(): bigtown("day"); G.pose((0,-50,.1),0,"ok_talk"); cam((.6,-59,5),(0,-5
 def dusk(): bigtown("dusk"); swingset(); sit(K,0,12,face="smile"); sit(G,1,-8,face="warm"); cam((0,HILL[1]-20,SWZ+11),(0,HILL[1]+30,SWZ-3),15,.02,(0,HILL[1],SWZ+4))
 def dusk2(): bigtown("dusk"); swingset(); sit(K,0,6,face="smile"); sit(G,1,-4,face="warm"); cam((-2,HILL[1]+15,SWZ+4.6),(0,HILL[1],SWZ+5),16,.03); area(0,(-10,HILL[1]+30,SWZ+16),(0,HILL[1],SWZ+4),9000,(1,.7,.45),9)
 def night(): bigtown("night"); far(1); K.pose((0,-52,.1),180,"smile"); cam((0,-63,4),(0,-20,8),15,.02,(0,-52,4)); point(0,(5,-52,6.5),900,(1,.66,.3),.6)
-def dogm(): bigtown("day"); put(DOG,(0,-50,.1)); far(1); put(MCAP,(0,-50,.1)); put(MBAG,(0,-50,.1)); cam((1.5,-59,3.6),(0,-50,2.4),22,.04)
+def dogm(): bigtown("day"); put(DOG,(0,-50,.1)); put(DLEG,(0,-50,.1)); far(1); put(MCAP,(0,-50,.1)); put(MBAG,(0,-50,.1)); cam((1.5,-59,3.6),(0,-50,2.4),22,.04)
 o,w,spp,names=sys.argv[sys.argv.index("--")+1:][:4]; setup(int(w),int(spp)); os.makedirs(o,exist_ok=True)
 for n in names.split(","):
     reset(); clayoff(False); NR.show(False); townoff(); t=time.time(); globals()[n](); sc.render.filepath=os.path.join(o,n+".jpg"); bpy.ops.render.render(write_still=True); print(n,round(time.time()-t,1),"s")

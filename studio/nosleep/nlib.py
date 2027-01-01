@@ -158,7 +158,7 @@ SRC=B1+B2+B3+B4+SH+[HALL,MUGO,FER,SCH,LP,BEN,FOU]+VPN+TR+CARS+STL
 for o in SRC: o.location=(0,0,-500)
 def pl(o,x,y,yaw=0,s=1,z=None): return dup(o,(x,y,gh(x,y) if z is None else z),yaw,s)
 def front(i,j,d): x,y=CEN[i],CEN[j]; return {"S":(x,y-17.2,0),"N":(x,y+17.2,180),"E":(x+17.2,y,90),"W":(x-17.2,y,-90)}[d]
-SPEC={(1,2),(2,2),(2,0)}; shops=iter([0,2,1,3,4,6,5,7]); kk=0
+MAINB=[]; SPEC={(1,2),(2,2),(2,0)}; shops=iter([0,2,1,3,4,6,5,7]); kk=0
 # shops line the main street on both sides, close to the middle; flats at the north end; houses everywhere else
 SHOPAT={(1,1,"E",-17):0,(1,1,"E",0):1,(1,1,"E",17):4,(2,1,"W",-17):2,(2,1,"W",0):3,(2,1,"W",17):6,(1,3,"E",0):5,(2,3,"W",0):7,(0,1,"E",0):6,(3,1,"W",0):2,(1,0,"E",0):0}
 for i in range(4):
@@ -167,10 +167,10 @@ for i in range(4):
         for d in "EWSN":
             for off in ((-17.2,0,17.2) if d in "EW" else (0,)):
                 x,y,yaw=front(i,j,d); y+=off; kk+=1; s=SHOPAT.get((i,j,d,int(off)))
-                if s is not None: pl(SH[s],x,y,yaw,1); continue
+                if s is not None: MAINB.append((pl(SH[s],x,y,yaw,1),SH[s],x,y,yaw)); continue
                 if j==3 and d in "EW" or i in (0,3) and j==2: o=B4[(i*3+j*5+int(off)//17+kk)%5]
                 else: q=RC.random(); o=RC.choice(B1) if q<.52 else RC.choice(B2) if q<.82 else RC.choice(B3)
-                pl(o,x,y,yaw,1)
+                q_=pl(o,x,y,yaw,1); abs(x)<20 and MAINB.append((q_,o,x,y,yaw))
         for dx,dy in ((-3,4),(4,-4),(0,0)): pl(TR[RC.randrange(3)],CEN[i]+dx,CEN[j]+dy,RC.uniform(0,360),RC.uniform(.7,1),.2)
 pl(HALL,-37,48,0,.9,.2); pl(FOU,-35,20,0,1,.25); [pl(BEN,-35+12*math.cos(a),20+10*math.sin(a),math.degrees(a)-90,1,.25) for a in (.0,math.pi)]; [pl(STL[k],-55,14+k*9,90,1,.25) for k in range(3)]
 pl(SCH,35,49,0,.95,.2); [pl(TR[k%3],12+k*9,18,k*70,.75,.2) for k in range(6)]; [pl(BEN,20+k*15,23,0,1,.25) for k in range(3)]
@@ -189,7 +189,7 @@ for k in ROADS:
     for y in range(-130,136,14):
         if min(abs(y-q) for q in ROADS)<11: continue
         for g in (-1,1):
-            if RC.random()<.5: pl(TR[RC.randrange(3)],k+g*8.6,y+3,RC.uniform(0,360),RC.uniform(.5,.68),.2)
+            if RC.random()<.5: o=TR[RC.randrange(3)]; q_=pl(o,k+g*8.6,y+3,RC.uniform(0,360),RC.uniform(.5,.68),.2); k==0 and MAINB.append((q_,o,g*8.6,y+3,None))
 pl(MUGO,*MUG,0,1.25); pl(FER,262,-44,62,1.25,None)
 # houses along the curvy roads, each with its own yard; then trees everywhere that is still free
 import collections
@@ -241,7 +241,7 @@ for x,y in LPOS:
 cur[0]=sc.collection
 tick("town"); BTL=bpy.context.view_layer.layer_collection.children["BigTown"]; BTL.exclude=True
 # ------------------------------------------------ the swings
-SWZ=gh(*HILL); SWX=(-3.1,3.1)
+SWZ=gh(*HILL); SWX=(-2.5,2.5)
 def frame():
     w=M((214,70,70),.4,coat=.6); [limb((s*7,y,0),(s*6.3,0,10.6),.5,w) for s in (-1,1) for y in (-3.4,3.4)]; bx((0,0,10.6),(13.6,.55,.55),w)
 FRAME=G_("frame",frame)
@@ -249,9 +249,10 @@ def seat(): [limb((x,0,0),(x,0,-7.6),.13,TRIM) for x in (-1.55,1.55)]; bx((0,0,-
 SEAT=[G_("seat",seat)]; SEAT.append(prop(link(SEAT[0].copy())))
 def swingset(): put(FRAME,(HILL[0],HILL[1],SWZ))
 def swing(i,th): put(SEAT[i],(HILL[0]+SWX[i],HILL[1],SWZ+10.5),(th,0,0))     # + = forward, toward the town
+LEANS=1
 def sit(a,i,th,**k):      # a person on swing i
     swing(i,th); t=rad(th); L=7.45; p=V((HILL[0]+SWX[i],HILL[1]+L*math.sin(t)-.1,SWZ+10.5-L*math.cos(t))); ln=k.pop("lean",0)-th; l=rad(ln); k.setdefault("arms",((158,9),(158,9))); k.setdefault("legs",(78,78)); k.setdefault("yaw",180)
-    kk=k.get("k") or a.k; a.pose((p.x,p.y+2*kk*math.sin(l)*1,p.z-2*kk*math.cos(l)),lean=ln,**k)
+    kk=k.get("k") or a.k; a.pose((p.x,p.y+2*kk*math.sin(l)*1,p.z-2*kk*math.cos(l)),lean=LEANS*ln,**k)
 # ------------------------------------------------ Grandpa: bald on top, white hair at the sides, big white moustache, round glasses, wine-red cardigan
 R1["Grandpa"]=dict(skin="PALE",shirt=NS+"grandshirt.png",pants=NS+"grandpants.png",acc=[])
 def dress_grandpa(a):
@@ -266,7 +267,9 @@ Actor("Grandpa"); dress_grandpa(ACT["Grandpa"])
 def cane(): limb((0,0,0),(0,0,2.9),.17,WOOD); [limb((0,-.35+.35*math.cos(t),2.9+.35*math.sin(t)),(0,-.35+.35*math.cos(t+.4),2.9+.35*math.sin(t+.4)),.17,WOOD) for t in [i*.4 for i in range(8)]]
 CANE=G_("cane",cane)
 def mailcap(): cone((0,-.45,3.6),.95,.55,M((44,84,170),.6),.85,24,smooth=True); cone((0,-.45,3.95),.9,.25,M((44,84,170),.6),.6,24,smooth=True); bx((0,-1.35,3.42),(1.3,.8,.12),INK,(rad(10),0,0)); bx((0,-1.34,3.68),(.5,.1,.3),GOLD)
-def mailbag(): bx((1.05,.5,1.3),(.5,1.5,1.3),M((44,84,170),.7),bev=.15); [bx((x,y,.45),(.55,.55,1.1),FUR,bev=.14) for x in (-.5,.5) for y in (-.35,1.1)]; ball((0,1.5,1.9),.3,FUR2,(.8,1.6,.8)); bx((1.0,.5,2.05),(.4,1.3,.5),TRIM,(0,rad(12),0)); limb((1.1,.5,1.9),(-.8,.2,2.15),.16,INK)
+def mailbag(): bx((1.05,.5,1.3),(.5,1.5,1.3),M((44,84,170),.7),bev=.15); bx((1.0,.5,2.05),(.4,1.3,.5),TRIM,(0,rad(12),0)); limb((1.1,.5,1.9),(-.8,.2,2.15),.16,INK)
+def doglegs(): [bx((x,y,.45),(.55,.55,1.1),FUR,bev=.14) for x in (-.5,.5) for y in (-.35,1.1)]; ball((0,1.5,1.9),.3,FUR2,(.8,1.6,.8))
+DLEG=G_("doglegs",doglegs)
 MCAP,MBAG=G_("mcap",mailcap),G_("mbag",mailbag)
 # ------------------------------------------------ sky: colours from low to high, sun glow, stars
 def nsky():
@@ -286,6 +289,9 @@ def bigtown(mood="day",T=0,clouds=1):
     if mood=="day": sun(3.9,(1,.88,.70),(50,6,36),.03); world((.38,.58,.98),.62); skyc3((.70,.88,1),(.30,.60,1),(.07,.28,.82),(-.5,.6,.5),(.25,.2,.1)); g=(.35,.55,.4,.6)
     if mood=="dusk": sun(3.1,(1,.56,.30),(74,0,-34),.03); world((.50,.34,.62),.60); skyc3((1,.50,.22),(.93,.30,.36),(.17,.13,.46),(-.55,1,.10),(1,.55,.18)); g=(1.6,1.8,4,4)
     if mood=="night": sun(.62,(.46,.60,1),(42,-10,28),.02); world((.055,.085,.27),.85); skyc3((.10,.12,.36),(.035,.055,.22),(.008,.014,.085),stars=3.2); g=(2.6,3.0,11,9); put(MOON,(-360,900,520),(0,0,0),46)
+    if mood=="late": sun(1.3,(.80,.50,.72),(64,0,-34),.03); world((.20,.17,.44),.75); skyc3((.80,.34,.42),(.26,.16,.48),(.035,.035,.18),(-.4,1,.02),(.5,.2,.1),1.2); g=(2.4,2.8,9,8)
+    if mood=="grey": sun(1.5,(.80,.88,1),(40,0,30),.2); world((.46,.55,.74),.75); skyc3((.74,.80,.90),(.56,.66,.84),(.34,.46,.70)); g=(.5,.7,.8,1)
+    if mood=="weird": sun(1.7,(.90,.66,1),(48,8,38),.05); world((.34,.26,.74),.78); skyc3((1,.46,.62),(.42,.18,.66),(.05,.03,.24),(0,1,.3),(.3,.1,.4),1.6); g=(2,2.4,6,6)
     if mood=="dawn": sun(2.6,(1,.74,.58),(68,0,40),.04); world((.50,.52,.86),.62); skyc3((1,.72,.52),(.62,.62,.90),(.20,.34,.78),(.6,.8,.1),(.7,.4,.2)); g=(1,1.2,2,2)
     for m,k in zip(LIT,g): glow(m,k)
     if clouds:

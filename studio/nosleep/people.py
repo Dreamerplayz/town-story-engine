@@ -24,4 +24,4 @@ for i,(a,h,t,k) in enumerate(SH):
     else:      # far away people: the same kinds of hair in new colours
         src=C+(HA+OLD)[(i*5)%24]+".npz"; q=dict(np.load(src)); q["t"]=np.array(dye(str(q["t"]),"h%d.png"%i,(i*.29+.1)%1)); np.savez(S+"ns/h%d.npz"%i,**q); acc=[S+"ns/h%d.npz"%i]
     R[n]=dict(skin=("PALE","TAN","BROWN")[(i*2+i//3)%3],shirt=sh,pants=p,acc=acc)
-json.dump(R,open(S+"ns/people.json","w")); print(len(R),"people")
+dye(C+I[22],"mail.png",None,(96,140,220),1.1); json.dump(R,open(S+"ns/people.json","w")); print(len(R),"people")
