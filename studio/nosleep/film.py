@@ -5,6 +5,7 @@ import sys,os,re; HD=os.path.dirname(os.path.abspath(__file__)); exec(open(HD+"/
 _ps=Actor.pose
 def _pose(s,p,yaw=0,face="smile",**k): k["lean"]=-k.get("lean",0); return _ps(s,p,yaw,face,**k)      # here + leans forward
 Actor.pose=_pose; LEANS=-1
+FADE=2.95      # when the last scene goes dark: just after the real last word
 LINES=[l.strip() for l in open(HD+"/lines.txt") if l.strip()]; GUESS=[.155+.0416*len(t)+.396*len(re.findall(r"[.,!?]+",t)) for t in LINES]
 sin,cos=math.sin,math.cos; L=lambda a,b,u:tuple(mix(x,y,cl(u)) for x,y in zip(a,b)); HY=HILL[1]; Z0=.1; hyb=lambda t,k=9,w=26:math.exp(-k*max(0,t))*cos(w*t)*(t>=0)
 DN=((4,6),(4,6)); UP=((165,16),(165,16)); HIDE=[]
@@ -367,7 +368,7 @@ def _(t,T,u): townoff(); NSKY.hide_render=True; world((.01,.008,.03),.5); sun(0,
 def _(t,T,u):
     townoff(); NSKY.hide_render=True; world((.01,.008,.03),.5); sun(0,(1,1,1),(0,0,0)); put(FLOOR,(0,0,-.4)); K.pose((0,0,0),180,"scared_flat",arms=((20,14),(20,14)),head=(30*ease(t*2),0,0),T=T); area(0,(0,-1,17),(0,0,0),1500,(.72,.62,1),2.4,40); o=back((t-.45)/.3); bl=.06 if 1.5<t<1.6 else 1
     if t>.45: [put(SKE[4+i],(g*6.4,40,20.5),(0,0,0),(3.0,.3,4.4*max(.02,o)*bl)) or put(SKE[i],(g*6.4,39,20.0),(0,0,0),(1.25,.3,1.8*max(.02,o)*bl)) for i,g in enumerate((-1,1))]
-    cam((0,-17.5+1.5*u,3.2),(0,10,mix(5.5,9.2,ease(t/1))),17,.03,(0,0,4.4)); sc.view_settings.exposure-=10*ease((t-GUESS[66]-.15)/.5)
+    cam((0,-17.5+1.5*u,3.2),(0,10,mix(5.5,9.2,ease(t/1))),17,.03,(0,0,4.4)); sc.view_settings.exposure-=10*ease((t-FADE)/.6)
 # more things used above
 BENP=prop(link(BEN.copy()))
 HLB=[prop(bx((0,0,0),(1,.02,.62),flat((235,40,50),.8),bev=0)) for _ in range(3)]
