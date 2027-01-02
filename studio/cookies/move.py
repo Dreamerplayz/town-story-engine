@@ -114,6 +114,15 @@ def s1b(t,L):      # quick close-up of the sign, like the reference does with ob
     bg(t,[("x4",4.4,10.15,2.2,"happy"),("x3",-6.4,10.15,2.2,"joy"),("girl",-7.2,7.0,0,"happy",70),("mail",7.6,6.4,0,"happy",-62)])
     k=sin(pi*cl((t-.3)/.65)); vis(STAR,0<k and t>.3); STAR.location=(1.35,-1.25,1.75); STAR.scale=(max(k,.01),)*3; STAR.rotation_euler=(0,t*1.2,0)
     cams(t,(-.9,.6,3.0),(-.6,1.1,2.9),L,(.05,5.2,2.15),(.05,5.2,2.1),30,f=5,focus=(0,5.2,1.6))
+CK=E((10,2.3,.34)); cyl((0,0,2.1),.13,4.2,"22344e",bev=.04,par=CK); cyl((0,0,.2),.42,.4,"22344e",bev=.08,par=CK); CF=E((0,0,5.1),CK)
+cyl((0,0,0),1.22,.5,"22344e",bev=.12,rot=(90,0,0),par=CF); cyl((0,-.2,0),1.1,.2,"f4bf4f",bev=.05,rot=(90,0,0),par=CF); cyl((0,-.26,0),1.0,.16,"f6f1e4",bev=.03,rot=(90,0,0),par=CF)
+for i in range(1,13): a_=i*pi/6; text(str(i),(.76*sin(a_),-.36,.76*cos(a_)-.01),.27,"22344e",par=CF,ex=.012,bev=.005)
+for i in range(60): a_=i*pi/30; rb((.945*sin(a_),-.35,.945*cos(a_)),(.022 if i%5 else .045,.02,.05),"22344e" if i%5 else "e2574c",.005,(0,i*6,0),CF)
+CM=E((0,-.41,0),CF); rb((0,0,.34),(.07,.04,.82),"22344e",.02,par=CM); CH=E((0,-.38,0),CF); rb((0,0,.22),(.1,.04,.56),"e2574c",.02,par=CH); cyl((0,-.45,0),.08,.06,"f4bf4f",bev=.02,rot=(90,0,0),par=CF); solid(9.6,10.4,1.9,2.7)
+def sck(t,L):      # "In ten minutes": the town clock really moves ten minutes
+    u=ease(cl((t-.12)/1.0)); CM.rotation_euler=(0,rad(60*u+1.5*sin(t*40)*(1-u)*(t>.12)),0); CH.rotation_euler=(0,rad(300+5*u),0); CF.rotation_euler=(0,rad(3*sin(t*22)*max(0,1-abs(t-1.12)*5)),0)
+    bg(t,[("x4",11.8,10.15,-3.0,"joy","up"),("x3",15.8,10.15,-3.0,"happy","up"),("x8",19.8,10.15,-3.0,"joy","one")])
+    cams(t,(8.9,-3.6,5.0),(9.3,-2.5,5.2),L,(10.25,2.3,5.3),(10.15,2.3,5.38),36,f=4,focus=(10,2.1,5.4))
 def s2(t,L):
     act(LEO,[(0,dict(p=LP,a=(30,16),b=(30,16),h=(2,-26,0))),(.3,dict(h=(2,24,0)),.8),(1.15,dict(h=(-12,0,6),a=(2,5),b=(2,5),up=-.05),.45)],t,[(0,"smile"),(.45,"flat"),(1.2,"sad")],(.75,1.5),1)
     act(BEN,[(0,dict(p=BP,yaw=-4,a=(8,8),b=(8,8),h=(0,-20,0))),(.5,dict(h=(0,22,0)),.6),(1.15,dict(yaw=-7,h=(3,-22,-6),b=(8,8),a=(95,12,-20)))],t,[(0,"flat"),(1.0,"smug"),*talk(1.2,["talk","flat","talk","flat","smug"])],(.9,),2)
@@ -146,7 +155,7 @@ def s6(t,L):
     for i,(n_,x,y,yw) in enumerate((("half",5.6,3.0,200),("girl",-6.2,7.3,95),("mail",8.0,7.0,262),("x3",-8.2,10.4,60),("x8",-4.4,11.0,20),("x1",4.6,10.9,-20),("x9",8.3,10.6,-60))): walker(TOWN[n_],(x,y,.34+.16*abs(sin(t*6+i))),yw,t,.45,False,("joy","happy")[i%2],"up",ph=i*2,k=.82)
     for i,b in enumerate(BILLS): vis(b,t>.55); u=t-.6-.03*i; r=random.Random(i); b.location=(r.uniform(-5,5),r.uniform(5,8.6),8.6+r.uniform(0,3.2)-u*3.0); b.rotation_euler=(rad(40*sin(u*5+i)),rad(50*sin(u*4+i*2)),rad(40*i+u*90))
     cams(t,(-3.0,1.2,3.5),(-2.5,-.4,3.8),L,(-.1,8,3.9),(-.1,8,4.1),27,f=4,focus=(0,8,3.5))
-SH=[(s1,40),(s1b,28),(s2,46),(s3,44),(s4,44),(s5,46),(s6,52)]; N=sum(n for _,n in SH)
+SH=[(s1,40),(s1b,28),(s2,46),(s3,44),(s4,44),(s5,46),(s6,52),(sck,30)]; N=sum(n for _,n in SH)
 sky("6fa9e0","cfe0ee",1.05); SUN1=light("SUN",(-22,-44,44),(0,0,0),3.1,(1,.955,.88),9); SUN2=light("SUN",(-42,22,54),(0,0,0),3.3,(1,.955,.88),9); light("AREA",(0,-7,6),(0,8,3.4),1100,(1,.97,.93),11); AR2=light("AREA",(0,13,9),(0,0,2.5),900,(1,.97,.93),10); sc.view_settings.exposure=.08; haze("bcd6ea",45,260,.3)
 FANON=True
 def frame(i):
