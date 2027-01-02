@@ -38,7 +38,7 @@ def tray(x,y=0,par=T):
     for i,(a,b,z) in enumerate([(-.62,-.3,.18),(0,-.32,.18),(.62,-.28,.18),(-.6,.3,.18),(.02,.3,.18),(.62,.3,.18),(-.3,0,.29),(.32,.02,.29),(0,0,.40)]): c=inst(P["c0"],(a,b,z),(q.uniform(-5,5),q.uniform(-5,5),q.uniform(0,360)),.36); c.parent=e
     return e
 TR=tray(-1.35); JAR=E((.35,.1,2.2),T); cyl((0,0,.5),.42,1.0,M("dff3f7",.05,.6),bev=.12,par=JAR); cyl((0,0,1.05),.45,.14,PK,bev=.04,par=JAR); [rb((.06*sin(i*9),.05*cos(i*7),.2+.13*i),(.5,.34,.05),"6fca7a",.02,(8*sin(i*3),10*cos(i*4),i*50),JAR) for i in range(4)]
-[rb((.95+.02*i,.35-.03*i,2.25+.05*i),(.62,.5,.05),("e9c08a","f6d9a6")[i%2],.02,(0,0,i*7),T) for i in range(6)]; BG=E((2.15,.1,2.2),T,(0,0,-14)); [(rb((i*.28-.2,i*.16,.42),(.55,.34,.8),"d9a566",.03,par=BG),rb((i*.28-.2,i*.16-.19,.45),(.34,.02,.34),"fffaf0",.02,par=BG),rb((i*.28-.2,i*.16,.84),(.57,.36,.06),"b9713a",.02,(0,0,0),BG)) for i in range(3)]
+BG=E((2.15,.1,2.2),T,(0,0,-14)); [(rb((i*.28-.2,i*.16,.42),(.55,.34,.8),"d9a566",.03,par=BG),rb((i*.28-.2,i*.16-.19,.45),(.34,.02,.34),"fffaf0",.02,par=BG),rb((i*.28-.2,i*.16,.84),(.57,.36,.06),"b9713a",.02,(0,0,0),BG)) for i in range(3)]
 for g,cs_ in ((2.72,("7cc35a","ff9eb5","5d9fe0")),):
     for i,c_ in enumerate(cs_): a_,b_=g+(i-1)*.42,5.1+.5*(i%2)+.15*i; ball((a_,.1,b_),.42,M(c_,.18,.5),(1,1,1.18),T,24); cyl((a_,.1,b_-.5),.07,.1,c_,bev=.02,par=T,n=10); tube([(a_,.1,b_-.5),(g+(i-1)*.2,.1,3.6),(g,.0,2.2)],.014,"fffaf0",T)
 FAN=E((4.35,.35,0),T,(0,0,-50),1.25); cyl((0,.1,.07),.75,.16,"4b87c9",bev=.06,par=FAN); cyl((0,.2,1.2),.1,2.3,"e8eef2",par=FAN); HEAD=E((0,0,2.45),FAN); cyl((0,.22,0),.34,.55,"4b87c9",.24,.1,rot=(90,0,0),par=HEAD)
@@ -69,7 +69,7 @@ def bus():
     return e,b,w
 BUS,BB,BW=bus(); CARS=[]
 def bill(): e=E(); rb((0,0,0),(1.15,.03,.56),"5fc46e",.02,par=e); rb((0,-.012,0),(1.02,.03,.44),"8ee09a",.02,par=e); cyl((0,-.02,0),.17,.03,"5fc46e",bev=.005,rot=(90,0,0),par=e,n=24); text("$",(0,-.045,0),.26,"ffffff",par=e,ex=.004,bev=0); return e
-BILLS=[bill() for i in range(12)]; HC=cookie(None,(0,0,0),s=.42,seed=9,bite=True)
+BILLS=[bill() for i in range(8)]; HC=cookie(None,(0,0,0),s=.42,seed=9,bite=True)
 def vis(e,on): [setattr(o,"hide_render",not on) for o in e.children_recursive]
 # ---------------- poses that glide into each other
 F0=dict(p=(0,0,.34),yaw=0,a=(4,9,0),b=(4,9,0),l=(0,0),h=(0,0,0),lean=0,up=0)
@@ -106,14 +106,29 @@ def s1(t,L):
     act(LEO,[(0,dict(p=LP,a=(8,10),b=(20,10))),(.12,dict(b=(152,-10),h=(6,0,5)),.4),(.55,dict(b=(150,14))),(.8,dict(b=(152,-12))),(1.05,dict(b=(150,14))),(1.35,dict(b=(70,6,20),a=(70,6,20),h=(2,0,-4),up=.05)),(1.9,dict(a=(25,18),b=(25,18),h=(0,8,3)))],t,[(0,"smile"),*talk(.15,["happy","talk","happy","talk","happy","smile","happy","talk","joy"]),(1.5,"joy"),(1.95,"smile")],(2.15,),1)
     act(BEN,[(0,dict(p=BP,yaw=6,a=(10,9),b=(30,8))),(.5,dict(h=(-4,-30,0),yaw=-6)),(.95,dict(a=(62,-6,10),h=(-14,-26,0),lean=6)),(1.5,dict(h=(3,8,0),a=(118,-30,0),lean=0))],t,[(0,"smile"),(.6,"smug"),(1.55,"yum")],(.3,1.3),2)
     vis(HC,t>1.0); HC.parent=BEN.arms[0]; HC.location=(0,-.62,-.62); HC.rotation_euler=(rad(90),0,0)
-    bg(t,[("lady",-11.5,10.15,2.2,"smile"),("x3",-7.6,10.15,2.2,"joy"),("x4",5.6,10.15,2.2,"happy"),("x7",9.6,10.15,2.2,"smile"),("girl",-7.2,7.0,0,"happy",70),("mail",7.6,6.4,0,"happy",-62)])
+    bg(t,[("lady",-10.6,10.15,2.2,"smile"),("x4",6.4,10.15,2.2,"happy")])
     cams(t,(-1.9,-2.3,3.5),(-.5,-1.0,3.5),L,(.25,8,3.45),(.1,8,3.4),25)
 STAR=E((0,0,0),T); [ball((0,0,0),.3,M("ffffff",.5,0,1.6),q,STAR,12) for q in ((.14,.08,1),(1,.08,.14),(.34,.1,.34))]; vis(STAR,False)
 def s1b(t,L):      # quick close-up of the sign, like the reference does with objects
     act(LEO,[(0,dict(p=LP,a=(25,18),b=(25,18)))],t,[(0,"smile")],(),1); act(BEN,[(0,dict(p=BP,a=(30,10),b=(10,8)))],t,[(0,"yum")],(),2)
-    bg(t,[("x4",4.4,10.15,2.2,"happy"),("x3",-6.4,10.15,2.2,"joy"),("girl",-7.2,7.0,0,"happy",70),("mail",7.6,6.4,0,"happy",-62)])
+    bg(t,[("x4",5.6,10.15,2.2,"happy")])
     k=sin(pi*cl((t-.3)/.65)); vis(STAR,0<k and t>.3); STAR.location=(1.35,-1.25,1.75); STAR.scale=(max(k,.01),)*3; STAR.rotation_euler=(0,t*1.2,0)
     cams(t,(-.9,.6,3.0),(-.6,1.1,2.9),L,(.05,5.2,2.15),(.05,5.2,2.1),30,f=5,focus=(0,5.2,1.6))
+# ---- pop-up effects like the reference: one clear one at a time, they spring up, wobble, and go
+def dashes(par,c,n=3,r0=.0,l=.42,sp=32): [rb((r0*sin(rad(a_)),0,r0*cos(rad(a_))),(.13,.1,l),M(c,.4,.3,.7),.05,(0,a_,0),par) for a_ in [(i-(n-1)/2)*sp for i in range(n)]]
+QM=E(); text("?",(0,0,0),1.9,M("ffc93c",.22,.7,.25),par=QM,ex=.16,bev=.05)
+BU=E(); ball((0,0,.55),.55,M("ffe27a",.12,.8,1.1),(1,1,1.05),BU,28); cyl((0,0,.02),.27,.16,M("ffe27a",.12,.8,1.1),bev=.05,par=BU,n=24); [cyl((0,0,-.12-.13*i),.25-.03*i,.1,"5a7284",bev=.03,par=BU,n=24) for i in range(3)]; tube([(-.16,-.54,.35),(-.18,-.57,.68),(-.06,-.58,.52),(0,-.58,.7),(.06,-.58,.52),(.18,-.57,.68),(.16,-.54,.35)],.03,"ef7d4a",BU); BD=E((0,0,.55),BU); dashes(BD,"ffd24d",7,.95,.26,36)
+WOW=[E() for _ in range(2)]; [dashes(e,"ffc93c",3,.7,.55,34) for e in WOW]
+PF=[E() for _ in range(8)]; [[ball(p_,r_,M("dfe4e6",1,0,.12,0,.05),(1,.85,.85),e,16) for p_,r_ in (((0,0,0),.42),((.38,.05,-.08),.33),((-.36,.03,-.1),.31),((.1,.05,.26),.3))] for e in PF]
+ST=[E() for _ in range(3)]; [[ball((0,0,0),.34,M("ffffff",.5,0,1.6),q,e,12) for q in ((.14,.08,1),(1,.08,.14),(.34,.1,.34))] for e in ST]
+WD=[E() for _ in range(5)]; [rb((0,0,0),(.9,.03,.035),M("ffffff",.5,0,.9),.015,par=e) for e in WD]
+FX=[QM,BU,*WOW,*PF,*ST,*WD]
+def fx(e,t,a,d,p,s=1,wob=6):      # shows e from time a for d seconds at p, turned to the camera (call after cams)
+    u=t-a; on=0<=u<d; vis(e,on)
+    if not on: return
+    k=min(1,u/.2); k=1+2.7*(k-1)**3+1.7*(k-1)**2; k*=min(1,(d-u)/.12); c=sc.camera.location; e.location=(p[0],p[1],p[2]+.06*sin(u*5)); e.scale=(max(k,.01)*s,)*3; e.rotation_euler=(0,rad(wob*sin(u*9)),math.atan2(c[0]-p[0],-(c[1]-p[1])))
+def puff(t,a,L,d=.6):      # little clouds of dust: (x,y,z,drift x)
+    for e,(x,y,z,dx,dl) in zip(PF,L): u=(t-a-dl)/d; vis(e,0<u<1); e.location=(x+dx*(1-(1-cl(u))**2),y,z+.7*cl(u)); e.scale=(max(.01,sin(pi*cl(u)**.6)),)*3; e.rotation_euler=(0,u*1.2,0)
 CK=E((10,2.3,.34)); cyl((0,0,2.1),.13,4.2,"22344e",bev=.04,par=CK); cyl((0,0,.2),.42,.4,"22344e",bev=.08,par=CK); CF=E((0,0,5.1),CK)
 cyl((0,0,0),1.22,.5,"22344e",bev=.12,rot=(90,0,0),par=CF); cyl((0,-.2,0),1.1,.2,"f4bf4f",bev=.05,rot=(90,0,0),par=CF); cyl((0,-.26,0),1.0,.16,"f6f1e4",bev=.03,rot=(90,0,0),par=CF)
 for i in range(1,13): a_=i*pi/6; text(str(i),(.76*sin(a_),-.36,.76*cos(a_)-.01),.27,"22344e",par=CF,ex=.012,bev=.005)
@@ -121,19 +136,23 @@ for i in range(60): a_=i*pi/30; rb((.945*sin(a_),-.35,.945*cos(a_)),(.022 if i%5
 CM=E((0,-.41,0),CF); rb((0,0,.34),(.07,.04,.82),"22344e",.02,par=CM); CH=E((0,-.38,0),CF); rb((0,0,.22),(.1,.04,.56),"e2574c",.02,par=CH); cyl((0,-.45,0),.08,.06,"f4bf4f",bev=.02,rot=(90,0,0),par=CF); solid(9.6,10.4,1.9,2.7)
 def sck(t,L):      # "In ten minutes": the town clock really moves ten minutes
     u=ease(cl((t-.12)/1.0)); CM.rotation_euler=(0,rad(60*u+1.5*sin(t*40)*(1-u)*(t>.12)),0); CH.rotation_euler=(0,rad(300+5*u),0); CF.rotation_euler=(0,rad(3*sin(t*22)*max(0,1-abs(t-1.12)*5)),0)
-    bg(t,[("x4",11.8,10.15,-3.0,"joy","up"),("x3",15.8,10.15,-3.0,"happy","up"),("x8",19.8,10.15,-3.0,"joy","one")])
+    bg(t,[("x4",12.6,10.15,-3.0,"joy","up"),("x3",18.4,10.15,-3.0,"happy")])
     cams(t,(8.9,-3.6,5.0),(9.3,-2.5,5.2),L,(10.25,2.3,5.3),(10.15,2.3,5.38),36,f=4,focus=(10,2.1,5.4))
+    fx(ST[0],t,1.02,.24,(11.0,1.6,6.2),.9)
 def s2(t,L):
     act(LEO,[(0,dict(p=LP,a=(30,16),b=(30,16),h=(2,-26,0))),(.3,dict(h=(2,24,0)),.8),(1.15,dict(h=(-12,0,6),a=(2,5),b=(2,5),up=-.05),.45)],t,[(0,"smile"),(.45,"flat"),(1.2,"sad")],(.75,1.5),1)
     act(BEN,[(0,dict(p=BP,yaw=-4,a=(8,8),b=(8,8),h=(0,-20,0))),(.5,dict(h=(0,22,0)),.6),(1.15,dict(yaw=-7,h=(3,-22,-6),b=(8,8),a=(95,12,-20)))],t,[(0,"flat"),(1.0,"smug"),*talk(1.2,["talk","flat","talk","flat","smug"])],(.9,),2)
-    bg(t,[("gramps",-2.3,3.5,4.0,"flat"),("x8",6.0,3.5,4.0,"smile"),("x9",-8.9,10.15,-2.4,"happy"),("x10",-4.4,10.15,-2.4,"smile"),("x6",7.2,10.15,-2.4,"joy"),("x1",11.2,10.15,-2.4,"happy")])
+    bg(t,[("gramps",-2.3,3.5,4.0,"flat"),("x9",-8.9,10.15,-2.4,"happy"),("x6",9.5,10.15,-2.4,"joy")])
     cams(t,(-7.2,-1.0,3.9),(-5.0,1.3,3.9),L,(.9,8,3.5),(-.3,8,3.5),27,f=3.2,focus=(-1,7.8,3.4))
+    fx(QM,t,1.12,.9,(-.35,7.6,5.15),.9)
 def s3(t,L):
     act(LEO,[(0,dict(p=(1.1,8.1,.34),yaw=8,a=(20,10),b=(60,6,0),h=(-4,18,0),lean=3)),(.3,dict(b=(88,12,0),h=(-8,26,0),lean=6),.25),(.6,dict(b=(40,10),h=(4,0,4),lean=-2,a=(150,-12)),.4)],t,[(0,"smug"),(.62,"joy")],(.2,),1)
     act(BEN,[(0,dict(p=(-2.5,8.25,.34),yaw=14,a=(20,10),b=(20,10),h=(0,24,0))),(.55,dict(lean=-5,a=(120,-16),b=(120,-16),h=(5,14,0)),.35)],t,[(0,"huh"),(.55,"shock"),(1.15,"joy")],(.3,),2)
     w=max(0,t-.42); BL.rotation_euler=(0,-(9*w*w if w<1 else 9+18*(w-1))*3.2,0); HEAD.rotation_euler=(rad(1.5*sin(t*60)*min(1,w*3)),0,rad(4*sin(t*2)))
-    bg(t,[("x2",-10.5,10.15,2.0,"happy"),("x0",5.0,10.15,2.0,"smile"),("x11",8.8,10.15,2.0,"happy"),("x3",9.4,6.2,0,"happy",-60)])
+    bg(t,[("x3",9.6,8.6,0,"happy",-50)])
     smell(PATH,max(0,t-.3),.055,t>.62); cams(t,(-2.1,-1.4,4.6),(-1.1,.1,4.2),L,(1.5,7.3,3.05),(1.7,7.3,3.15),24,f=4,focus=(0,7.6,4))
+    fx(BU,t,.0,.55,(1.15,8.0,5.75),.9)
+    for i,e in enumerate(WD): u=((t-.55)*1.7+i*.37)%1; vis(e,t>.6 and u<.9); e.location=(3.3-4.2*u,5.9+.3*(i%3),2.75+.24*i); e.scale=(max(.01,sin(pi*cl(u/.9))),1,1); e.rotation_euler=(0,0,.05)
 def s4(t,L):
     u=cl(t/.95); x=-13.2-mix(34,0,1-(1-u)**2.1); nose=(3.2*sin(cl((t-.45)/.5)*pi/2)*(1-cl((t-.95)/.2)) if t<1.15 else -1.5*math.exp(-(t-1.1)*5)*cos((t-1.1)*17)); BUS.location=(x,-1.45,.07); BUS.rotation_euler=(0,0,pi); BB.rotation_euler=(0,rad(-nose),0); BB.scale=(1,1,1+.01*nose)
     for h in BW: h.rotation_euler=(0,x/.72,0)
@@ -141,20 +160,23 @@ def s4(t,L):
     act(LEO,[(0,dict(p=LP,yaw=-5,a=(20,10),b=(20,10),h=(0,-16,0))),(.5,dict(a=(150,-10),b=(150,-10),h=(6,-20,0)),.3)],t,[(0,"happy"),(.5,"shock"),(1.15,"joy")],(.3,),1); act(BEN,[(0,dict(p=(1.7,8.2,.34),yaw=-3,a=(20,10),b=(20,10),h=(0,-16,0))),(.6,dict(a=(120,-14),b=(120,-14)),.3)],t,[(0,"smile"),(.55,"shock")],(.2,),2)
     act(TOWN["gramps"],[(0,dict(p=(-6.0,4.2,.34),yaw=20,a=(5,9),b=(5,9))),(.3,dict(h=(6,-30,0),a=(60,12),b=(60,12),yaw=-20)),(1.0,dict(h=(10,-10,0),a=(132,-12),b=(132,-12),yaw=10))],t,[(0,"smile"),(.3,"shock"),(1.05,"yum")],(.15,),3)
     act(TOWN["girl"],[(0,dict(p=(6.9,4.4,.34),yaw=-50,a=(5,9),b=(5,9))),(.5,dict(h=(8,-14,0),b=(140,-10))),(1.1,dict(a=(140,-10),up=.25),.2),(1.35,dict(up=0),.2)],t,[(0,"smile"),(.5,"shock"),(1.0,"joy")],(.3,),4)
-    bg(t,[("barber",-10.2,10.4,1.6,"joy","up"),("half",-14.0,10.4,1.6,"happy","up"),("x3",-5.2,10.4,1.6,"happy"),("x4",5.4,10.15,-1.6,"smile"),("x8",9.0,10.15,-1.6,"joy"),("x5",12.8,10.15,-1.6,"happy"),("x0",-9.9,4.9,0,"shock",-30)])
+    bg(t,[("barber",-11.5,10.4,1.6,"joy"),("x4",6.2,10.15,-1.6,"smile"),("x5",12.8,10.15,-1.6,"happy")])
     smell(lambda u:(mix(2,-13,u),mix(5.5,1.2,u),mix(3.0,4.6,u)+.3*sin(u*7)),t+.9,.055,True); cams(t,(6.3,-8.4,5.4),(5.2,-7.9,5.0),L,(-4.2,4,4.2),(-4.9,4,4.0),21,f=7,focus=(-6,2,3))
-CR_=[("barber",-3.6,0),("half",0,0),("gramps",3.6,0),("mail",-5.3,1),("girl",-1.75,1),("twin1",1.75,1),("lady",5.3,1),("x3",-3.6,2),("blond",0,2),("fire",3.6,2),("x8",-5.3,3),("purp",-1.75,3),("x4",1.75,3),("x1",5.3,3),("x0",-3.5,4),("x9",0,4),("x10",3.5,4)]
+    fx(WOW[0],t,.52,.55,(-1.85,8.0,5.1),1.1,3); fx(WOW[1],t,.62,.5,(1.7,8.0,5.0),1.0,3); puff(t,.62,[(-9.6,-3.1,.45,1.5,0),(-9.2,.2,.45,1.3,.06),(-16.8,-3.1,.45,-1.2,.03),(-16.6,.2,.5,-1.5,.1),(-10.6,-3.2,.5,.8,.14)],.7)
+CR_=[("barber",-4.1,0),("half",0,0),("gramps",4.1,0),("mail",-5.6,1),("girl",-1.9,1),("twin1",1.9,1),("lady",5.7,1),("x3",-4.1,2),("blond",0,2),("fire",4.1,2)]      # full, NOT clustered: clear gaps, every face seen
 def s5(t,L):
-    for i,(n_,x,d) in enumerate(CR_): y=mix(-3.4,2.6,cl(t/1.9)**.95)-d*2.35; z=.07 if -9.4<y<1.1 else .34; z=mix(.07,.34,ease((y-.6)/1.0)) if y>.3 else z; walker(TOWN[n_],(x,y,z),180,t,.9+.02*(i%4),True,("joy","happy","joy","yum")[i%4],("up","one","up")[i%3],ph=i*1.3,k=.84)
+    for i,(n_,x,d) in enumerate(CR_): y=mix(-3.4,2.6,cl(t/1.9)**.95)-d*3.2; z=.07 if -9.4<y<1.1 else .34; z=mix(.07,.34,ease((y-.6)/1.0)) if y>.3 else z; walker(TOWN[n_],(x,y,z),180,t,.9+.02*(i%4),True,("joy","happy","joy","yum")[i%4],("up",None,"one",None)[i%4],ph=i*1.3,k=.84)
     act(LEO,[(0,dict(p=(-4.5,8.3,.34),yaw=160,a=(10,10),b=(10,10))),(.5,dict(a=(50,20),b=(50,20),lean=-4)),(1.25,dict(a=(150,-10),b=(150,-10),lean=0))],t,[(0,"shock")],(),1); act(BEN,[(0,dict(p=(4.3,9.2,.34),yaw=200,a=(10,10),b=(10,10))),(.65,dict(a=(60,16),b=(60,16),lean=-4))],t,[(0,"shock")],(),2)
     SUN1.hide_render=True; SUN2.hide_render=AR2.hide_render=False; BUS.location=(-13.2,-1.45,.07); BUS.rotation_euler=(0,0,pi); vis(BUS,True); cams(t,(-.3,7.9,5.5),(.3,7.7,5.1),L,(0,-3.0,3.0),(0,-2.4,3.0),21,f=6,focus=(0,1,3))
+    puff(t,.0,[(x,y-1.3,.35,dx,dl) for x,y,dx,dl in ((-4.1,-2.6,-.9,.1),(0,-1.8,.6,.3),(4.1,-1.2,.9,.5),(-6.2,-4,-.8,.7),(-4.1,.0,-.9,.9),(4.1,.6,.9,1.15),(0,1,.7,1.3))],.55)
 def s6(t,L):
     act(LEO,[(0,dict(p=LP,a=(55,18),b=(55,18),h=(0,14,0))),(.32,dict(h=(0,-22,0)),.3),(.72,dict(h=(-8,0,0),up=-.14,a=(20,20),b=(20,20)),.2),(.93,dict(up=.75,a=(160,-12),b=(160,-12),h=(12,0,5),l=(-22,26)),.24),(1.2,dict(up=0,l=(0,0)),.2),(1.42,dict(up=.5,h=(10,0,-6),l=(24,-18)),.22),(1.66,dict(up=0,l=(0,0),h=(6,0,0)),.2)],t,[(0,"shock"),(.85,"joy")],(.3,),1)
     act(BEN,[(0,dict(p=BP,yaw=-6,a=(118,-30,0),b=(10,9),h=(0,-10,0))),(.55,dict(h=(4,-24,0),b=(60,16))),(1.1,dict(up=.55,b=(158,-10),h=(10,-8,-6),l=(20,-20)),.24),(1.36,dict(up=0,l=(0,0)),.22)],t,[(0,"yum"),(.5,"shock"),(1.05,"joy")],(.35,),2)
     HC.parent=BEN.arms[0]; HC.location=(0,-.62,-.62); HC.rotation_euler=(rad(90),0,0); vis(HC,True)
-    for i,(n_,x,y,yw) in enumerate((("half",5.6,3.0,200),("girl",-6.2,7.3,95),("mail",8.0,7.0,262),("x3",-8.2,10.4,60),("x8",-4.4,11.0,20),("x1",4.6,10.9,-20),("x9",8.3,10.6,-60))): walker(TOWN[n_],(x,y,.34+.16*abs(sin(t*6+i))),yw,t,.45,False,("joy","happy")[i%2],"up",ph=i*2,k=.82)
+    for i,(n_,x,y,yw) in enumerate((("girl",-6.4,7.6,95),("x1",5.6,10.9,-20))): walker(TOWN[n_],(x,y,.34+.16*abs(sin(t*6+i))),yw,t,.45,False,("joy","happy")[i%2],"up",ph=i*2,k=.82)
     for i,b in enumerate(BILLS): vis(b,t>.55); u=t-.6-.03*i; r=random.Random(i); b.location=(r.uniform(-5,5),r.uniform(5,8.6),8.6+r.uniform(0,3.2)-u*3.0); b.rotation_euler=(rad(40*sin(u*5+i)),rad(50*sin(u*4+i*2)),rad(40*i+u*90))
     cams(t,(-3.0,1.2,3.5),(-2.5,-.4,3.8),L,(-.1,8,3.9),(-.1,8,4.1),27,f=4,focus=(0,8,3.5))
+    fx(WOW[0],t,.02,.5,(-1.85,8.0,5.05),1.0,3); fx(ST[0],t,1.0,.6,(-4.2,8.0,5.6),1.0); fx(ST[1],t,1.3,.6,(3.5,8.4,5.9),.8); fx(ST[2],t,1.6,.5,(.1,8.3,5.55),.75)
 SH=[(s1,40),(s1b,28),(s2,46),(s3,44),(s4,44),(s5,46),(s6,52),(sck,30)]; N=sum(n for _,n in SH)
 sky("6fa9e0","cfe0ee",1.05); SUN1=light("SUN",(-22,-44,44),(0,0,0),3.1,(1,.955,.88),9); SUN2=light("SUN",(-42,22,54),(0,0,0),3.3,(1,.955,.88),9); light("AREA",(0,-7,6),(0,8,3.4),1100,(1,.97,.93),11); AR2=light("AREA",(0,13,9),(0,0,2.5),900,(1,.97,.93),10); sc.view_settings.exposure=.08; haze("bcd6ea",45,260,.3)
 FANON=True
@@ -164,7 +186,7 @@ def frame(i):
         if i<n: break
         i-=n
     for s in ALL.values(): s.show(False)
-    HC.parent=None; SUN1.hide_render=False; SUN2.hide_render=AR2.hide_render=True; vis(BUS,False); vis(STAR,False); vis(HC,False); [vis(b,False) for b in BILLS]; [setattr(o,"hide_render",True) for o in SM]; BUS.rotation_euler=(0,0,0); f(i/FPS,n/FPS)
+    HC.parent=None; SUN1.hide_render=False; SUN2.hide_render=AR2.hide_render=True; vis(BUS,False); vis(STAR,False); [vis(e,False) for e in FX]; vis(HC,False); [vis(b,False) for b in BILLS]; [setattr(o,"hide_render",True) for o in SM]; BUS.rotation_euler=(0,0,0); f(i/FPS,n/FPS)
 def boxes(i):
     frame(i); o=[]
     for n_,s in ALL.items():
