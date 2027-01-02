@@ -102,22 +102,36 @@ def paint(c,glow=0):      # flat colour with no shine, so faces stay solid and b
         _m[k]=m
     return _m[k]
 # sizes measured from the look the user wants: eyes round-ish and low, pure black, thick even lines, chunky mouths
-def face(kind,par,ez=.545,ex=.21,mz=.235,blush=None,frk="b9704c",blink=False):
+def face(kind,par,ez=.545,ex=.21,mz=.235,blush=None,frk="b9704c",blink=False,mouth=None,only=None):
     BK=paint("000000"); RED=paint("f2283a",.35); WHT=paint("ffffff",.35); T=.025; o=[]
     d=lambda p,m=BK,k=0:o.append(decal(p,m,par,k)); U=lambda x,z,w,h,t=T:stroke(lambda u:(x-w/2*cos(u*pi),z+h*sin(u*pi)),t,18)
-    eye={"joy":"^","yum":"^","ouch":"^","proud":"u","sleepy":"u","gloomy":"u","wink":"w","smug":"m","mad":"h","evil":"h","huh":"m","talkmad":"h"}.get(kind,"o")
+    eye={"joy":"^","yum":"^","ouch":"^","proud":"u","sleepy":"u","gloomy":"u","wink":"w","smug":"m","mad":"h","evil":"h","huh":"m","talkmad":"h","tired":"t"}.get(kind,"o")
     if blink and eye in "owmh": eye="u"
-    for g in (-1,1):
+    for g in (() if only=="mouth" else (-1,1)):
         x=g*ex; k=eye if eye not in "wm" else {"w":("o","^"),"m":("b","h")}[eye][g>0]
         if k=="^": d(stroke(lambda u:(x+(u-.5)*.19,ez-.05+.105*(1-abs(2*u-1))),.03,12))
         elif k=="u": d(U(x,ez+.02,.19,-.065,.028))
         elif k=="h": tl=.03*g if kind in("mad","evil","talkmad") else 0; d([(x-.082,ez+.045-tl)]+[(x-.082*cos(q*pi/12),ez+.03-.125*sin(q*pi/12)) for q in range(0,13)]+[(x+.082,ez+.045+tl)]); d(stroke(lambda u:(x+(u-.5)*.3,ez+.055+tl*1.9*(2*u-1)),.024),BK,1)
+        elif k=="t": d([(x-.082,ez+.005),(x+.082,ez+.005),(x+.075,ez-.05),(x-.075,ez-.05)]); d(stroke(lambda u:(x+(u-.5)*.3,ez+.03),.024),BK,1); d(stroke(lambda u:(x+(u-.5)*.16,ez-.055),.018),BK,1)
         else: d(oval(x,ez,.084,.113,40)); k=="b" and d(U(x,ez+.15,.24,.06,.024))
         if kind in("sad","cry","scared"): d(stroke(lambda u:(x+(u-.5)*.2,ez+.185+g*(.5-u)*.1),.022))
         if kind=="cry": B=paint("58c4ff",.5); d(stroke(lambda u:(x+g*.06,ez-.1-.3*u),.04),B,2); d(oval(x+g*.06,ez-.42,.056,.056),B,2)
         if kind=="scared" and g>0: d([(.47+.05*cos(t),.8+.055*sin(t)) for t in [pi+i*pi/8 for i in range(9)]]+[(.47,.95)],paint("58c4ff",.5),2)
         if frk: [d(oval(g*.41+p,ez-.15+q,.013,.013,12),frk,1) for p,q in ((-.05,.02),(.03,.035),(-.005,-.03))]
     def box(up,lo,h,fill,r=.07,z=mz): w=.036; d(soft([(-lo-w,z-h/2-w),(lo+w,z-h/2-w),(up+w,z+h/2+w),(-up-w,z+h/2+w)],r+w)); d(soft([(-lo,z-h/2),(lo,z-h/2),(up,z+h/2),(-up,z+h/2)],r),fill,1)
+    if only=="eyes": return o
+    if mouth:      # talking mouths, drawn like the reference: they change with the words, the eyes do their own thing
+        def arch(w,h,fill,dx=0,tilt=0,top=.62):      # flat bottom, round top, a bit crooked
+            def A(g): return [(dx+x*cos(tilt)-z*sin(tilt),mz+x*sin(tilt)+z*cos(tilt)) for x,z in soft([(-w-g,-h/2-g),(w+g,-h/2-g),(w*top+g,h/2+g),(-w*top-g,h/2+g)],[.035+g,.035+g,h*.6+g,h*.6+g])]
+            d(A(.034)); d(A(0),fill,1)
+        if mouth=="A": arch(.118,.15,RED,.01,rad(5))
+        elif mouth=="B": arch(.118,.075,RED,.02,rad(8),.7)
+        elif mouth=="E": arch(.115,.066,WHT,.02,rad(7),.8)
+        elif mouth=="O": d(oval(.01,mz,.083,.1)); d(oval(.01,mz,.049,.066),RED,1)
+        elif mouth=="M": d(stroke(lambda u:((u-.5)*.25+.01,mz+(u-.5)*.03),T))
+        elif mouth=="S": d(U(0,mz+.06,.21,-.14))
+        elif mouth=="D": d(U(0,mz-.06,.2,.14))
+        return o
     if kind in("happy","joy","wink"): box(.14,.085,.12,RED,.075)
     elif kind in("shock","scared","cry"): box(.075,.125,.12,RED)
     elif kind in("ouch","talkmad"): box(.075,.115,.085,WHT,.05)
@@ -146,12 +160,20 @@ class Toy:
             if cuff: rb((0,0,.3-L+.06),(1.03,1.03,.13),cuff,.06,par=a)
         s.fo=face(mood,s.neck,**s.fk); hair and hair(s.neck); extra and extra(s)
     def mood(s,k): [bpy.data.objects.remove(o) for o in s.fo]; s.fo=face(k,s.neck,**s.fk); return s
+    def say(s,eyes,mouth,blink=False):      # eyes and mouth changed separately
+        s.look("smile"); s.fc2=getattr(s,"fc2",{})
+        for q in (("e",eyes,blink),("m",mouth,False)):
+            if q not in s.fc2: s.fc2[q]=face(eyes if q[0]=="e" else "smile",s.neck,blink=blink,mouth=None if q[0]=="e" else mouth,only="eyes" if q[0]=="e" else "mouth",**s.fk)
+        for l in s.fc.values(): [setattr(o,"hide_render",True) for o in l]
+        for a,l in s.fc2.items():
+            for o in l: o.hide_render=a not in(("e",eyes,blink),("m",mouth,False)) or s.off
     def look(s,k,blink=False):      # swap the face without building it again
         if not hasattr(s,"fc"): s.fc={}; [bpy.data.objects.remove(o) for o in s.fo]; s.fo=[]
         q=(k,blink)
         if q not in s.fc: s.fc[q]=face(k,s.neck,blink=blink,**s.fk)
         for a,l in s.fc.items():
             for o in l: o.hide_render=a!=q or s.off
+        for l in getattr(s,"fc2",{}).values(): [setattr(o,"hide_render",True) for o in l]
     off=False
     def show(s,on):
         s.off=not on
