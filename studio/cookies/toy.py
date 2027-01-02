@@ -236,7 +236,7 @@ def light(kind,p,at,e,c=(1,1,1),size=1,cone_=60):
 CAM=bpy.data.objects.new("cam",bpy.data.cameras.new("cam")); sc.collection.objects.link(CAM); sc.camera=CAM
 def cam(p,at,lens=35,f=0,focus=None,roll=0): CAM.location=p; CAM.rotation_euler=(V(at)-V(p)).to_track_quat("-Z","Y").to_euler(); CAM.rotation_euler.rotate_axis("Z",rad(roll)); c=CAM.data; c.lens=lens; c.clip_end=3000; c.dof.use_dof=f>0; c.dof.aperture_fstop=f or 1; c.dof.focus_distance=(V(focus or at)-V(p)).length
 def setup(w,spp):
-    sc.render.engine="CYCLES"; c=sc.cycles; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=1; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; c.seed=3; c.use_light_tree=False; c.debug_bvh_type="DYNAMIC_BVH"
+    sc.render.engine="CYCLES"; c=sc.cycles; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.denoising_quality="BALANCED"; c.denoising_prefilter="FAST"; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=1; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; c.seed=3; c.use_light_tree=False; c.debug_bvh_type="DYNAMIC_BVH"
     sc.view_settings.view_transform="Khronos PBR Neutral"; sc.render.resolution_x=w; sc.render.resolution_y=w*9//16; sc.render.use_persistent_data=True; sc.render.image_settings.file_format="JPEG"; sc.render.image_settings.quality=95
 def pack(fn):      # build something once, get one mesh back that can be placed many times
     a=set(sc.objects); fn(); o=weld(only=[x for x in sc.objects if x not in a]); me=o.data; bpy.data.objects.remove(o); return me
