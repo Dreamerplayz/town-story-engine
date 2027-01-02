@@ -127,7 +127,7 @@ def frame(i):
         if i<n: break
         i-=n
     for s in ALL.values(): s.show(False)
-    vis(BUS,False); vis(HC,False); [vis(b,False) for b in BILLS]; [setattr(o,"hide_render",True) for o in SM]; BUS.rotation_euler=(0,0,0); f(i/FPS,n/FPS)
+    HC.parent=None; vis(BUS,False); vis(HC,False); [vis(b,False) for b in BILLS]; [setattr(o,"hide_render",True) for o in SM]; BUS.rotation_euler=(0,0,0); f(i/FPS,n/FPS)
 if __name__=="__main__":
     import time; L=[int(x) for x in A[5].split(",")] if len(A)>5 else range(int(A[3]),N,int(A[4]))
     for i in L:
