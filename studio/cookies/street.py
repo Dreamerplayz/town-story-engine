@@ -38,9 +38,9 @@ def icon(e,k,x,y,z,s=1):
     elif k=="duck": ball((0,0,-.12),.4,"ffd23f",(1.2,.6,.8),e); ball((.28,0,.3),.27,"ffd23f",(1,.8,1),e); rb((.58,0,.27),(.24,.2,.1),"f08a3c",.04,par=e); ball((.36,-.2,.38),.045,"1d1a22",par=e,n=12)
     elif k=="tooth": melt([((-.2,0,.15),.3,(1,.6,1)),((.2,0,.15),.3,(1,.6,1)),((-.24,0,-.3),.15,(1,.7,1.8)),((.24,0,-.3),.15,(1,.7,1.8))],M("fffaf0",.3,.3),e,.04,4)
 def flowers(e,x,y,z,w,seed=0): q=random.Random(seed); rb((x,y,z),(w,.42,.34),"8b5a3c",.05,par=e); n=int(w/.2); [ball((x+(i-(n-1)/2)*w/n,y+q.uniform(-.1,.1),z+.24+q.uniform(0,.1)),.15,"4fa84f",par=e,n=10) for i in range(n)]; [ball((x+(i-(n-1)/2)*w/n,y-.1+q.uniform(-.08,.05),z+.36+q.uniform(0,.1)),.085,q.choice(("ff7f9a","ffd35a","fffaf0","e2574c","b48be0")),par=e,n=10) for i in range(n)]
-def aw_(e,w,c,z=5.55,d=1.9,c2="fffaf0"):
+def aw_(e,w,c,z=5.72,d=1.75,c2="fffaf0"):
     n=max(5,int(w/.95)|1); s=w/n
-    for i in range(n): k=c if i%2==0 else c2; x=(i-(n-1)/2)*s; rb((x,-d/2-.1,z),(s,d+.2,.14),k,.03,(22,0,0),e); rb((x,-d-.08,z-.56),(s,.12,.42),k,.03,par=e); cyl((x,-d-.075,z-.77),s/2,.12,k,bev=.03,rot=(90,0,0),par=e,n=24)
+    for i in range(n): k=c if i%2==0 else c2; x=(i-(n-1)/2)*s; rb((x,-d/2-.1,z),(s,d+.2,.14),k,.03,(15,0,0),e); rb((x,-d-.08,z-.38),(s,.12,.34),k,.03,par=e); cyl((x,-d-.075,z-.53),s/2,.12,k,bev=.03,rot=(90,0,0),par=e,n=24)
     rb((0,-.1,z+.42),(w+.1,.3,.16),NV,.04,par=e)
 def shop(x,y,r,w,h,c,sign,ic,sc_,aw,cs,trim=NV,floors=2,seed=0,d=10,tc="f7f3e6",brick=None):
     e=E((x,y,0),None,(0,0,r)); q=random.Random(seed*7+3); H0=7.9; rb((0,d/2,h/2),(w,d,h),c,.08,par=e); rb((0,d/2-.02,.28),(w+.16,d+.1,.56),NV,.05,par=e); (solid(x-w/2,x+w/2,y,y+d) if r==0 else solid(x-w/2,x+w/2,y-d,y) if r==180 else None)
@@ -104,36 +104,40 @@ def bunting(a,b,sag=1.1,n=15):
     for i in range(n):
         u=(i+.5)/n; p=pt(u); me=bpy.data.meshes.new("f"); me.from_pydata([(-.3,0,0),(.3,0,0),(0,0,-.66),(-.3,.04,0),(.3,.04,0),(0,.04,-.66)],[],[(0,2,1),(3,4,5),(0,3,5,2),(1,2,5,4),(0,1,4,3)]); dv=V(b)-V(a); obj(me,("e2574c","f4bf4f","5d9fe0","7cc35a","b48be0","fffaf0")[i%6],None,p,(0,0,math.degrees(math.atan2(dv.y,dv.x))),smooth=False)
 # ---- ground
-SW="dcd9cf"; rb((0,60,-.5),(700,500,1),M("9bd06f",.8,0),.01); rb((0,-4,.02),(260,11.4,.1),M("5a7284",.75,0),.02)
+SW="dcd9cf"; rb((0,60,-.5),(700,500,1),M("9bd06f",.8,0),.01); rb((0,-4,.02),(260,11.4,.1),M("7690a0",.8,0),.02)
 for y,yy in ((1.55,7),(-9.55,-13.2)): rb((0,y,.19),(260,.5,.42),"f4f1e8",.07)
 rb((0,7.1,.15),(260,10.9,.36),SW,.04); rb((0,-13.35,.15),(260,7.3,.36),SW,.04)
 [rb((x*3.1,7.1,.335),(.05,10.6,.012),"bcb8ac",0) for x in range(-20,21)]; [rb((0,y,.335),(130,.05,.012),"bcb8ac",0) for y in (4.2,6.9,9.6)]; [rb((x*3.1,-13.35,.335),(.05,7,.012),"bcb8ac",0) for x in range(-20,21)]; rb((0,-13.2,.335),(130,.05,.012),"bcb8ac",0)
 [rb((x*4.4,-4,.075),(2.5,.2,.02),"f4d98a",.005) for x in range(-22,23)]; [rb((0,y,.075),(130,.12,.02),"e9edf0",.005) for y in (1.0,-9.0)]; [rb((-9.6+i*1.25,-4,.08),(.72,9.4,.02),"f4f1e8",.005) for i in range(5)]
-[cyl((x,y,.08),.55,.03,"41566a",bev=.01,n=28) for x,y in ((5.5,-5.5),(-22,-2),(27,-6))]; [rb((x,y,.34),(R.uniform(.5,.9),.05,.01),"b0ac9f",0,(0,0,R.uniform(0,180))) for x,y in [(R.uniform(-40,40),R.choice((R.uniform(2.5,11),R.uniform(-16,-10.5)))) for _ in range(40)]]; [rb((R.uniform(-45,45),R.uniform(-9,1),.076),(R.uniform(.5,1.4),.05,.01),"4c6375",0,(0,0,R.uniform(0,180))) for _ in range(36)]
+[cyl((x,y,.08),.55,.03,"5d7686",bev=.01,n=28) for x,y in ((5.5,-5.5),(-22,-2),(27,-6))]; [rb((x,y,.34),(R.uniform(.5,.9),.05,.01),"b0ac9f",0,(0,0,R.uniform(0,180))) for x,y in [(R.uniform(-40,40),R.choice((R.uniform(2.5,11),R.uniform(-16,-10.5)))) for _ in range(40)]]; [rb((R.uniform(-45,45),R.uniform(-9,1),.076),(R.uniform(.5,1.4),.05,.01),"66808f",0,(0,0,R.uniform(0,180))) for _ in range(36)]
 # ---- shops (front row faces us at y=12.5, the row across the road at y=-16.9)
 CS=(("e2574c","f4bf4f","5d9fe0","7cc35a"),("d99a52","f6d9a6","b9713a","fffaf0"),("b48be0","ff9eb5","63c0d6","ffd35a"),("3f78c9","e2574c","fffaf0","f4bf4f"))
-FR=[(0,15,15.5,"f4cf86","BAKERY","bread","b5533c","e2574c",CS[1],2),(-15.2,13.6,18,"4f9fb0","BARBER","cut","fffaf0",None,CS[3],3),(15,13.4,19,"6f63b5","GAMES","pad","2b2f58","f4bf4f",CS[2],3),(29,13,15,"e07a5f","PIZZA","pizza","2f8f5f","2f8f5f",CS[0],2),(-29,12.6,15.5,"7cb56a","FLOWERS","flower","3a7a52","ff9eb5",CS[2],2),(43,13.6,18,"5b8fd0","TOYS","duck","e2574c","f4bf4f",CS[0],3),(-43,14,18.5,"d9605a","MUSIC","note","2b2f58",None,CS[3],3)]
+FR=[(0,15,15.5,"f7d99a","BAKERY","bread","b5533c","e2574c",CS[1],2),(-15.2,13.6,18,"6fb9c4","BARBER","cut","fffaf0",None,CS[3],3),(15,13.4,19,"8d84cf","GAMES","pad","2b2f58","f4bf4f",CS[2],3),(29,13,15,"ec9478","PIZZA","pizza","2f8f5f","2f8f5f",CS[0],2),(-29,12.6,15.5,"7cb56a","FLOWERS","flower","3a7a52","ff9eb5",CS[2],2),(43,13.6,18,"7fabe0","TOYS","duck","e2574c","f4bf4f",CS[0],3),(-43,14,18.5,"e58079","MUSIC","note","2b2f58",None,CS[3],3)]
 for i,(x,w,h,c,t,ic,s_,a,cs,f) in enumerate(FR): shop(x,12.5,0,w,h,c,t,ic,s_,a,cs,floors=f,seed=i,tc=NV if s_=="fffaf0" else "f7f3e6")
-BK=[(0,14.6,18,"8f7bd0","BOOKS","book","2b2f58","63c0d6",CS[3],3),(-15,13.8,15.5,"e8975a","POST","mail","3f78c9","3f78c9",CS[0],2),(15,13.8,15.5,"5fb59a","COOKWARE"[:4]+"S","bread","b5533c","e2574c",CS[1],2),(29,12.6,18.5,"e27d92","DENTIST","tooth","3f9aa8",None,CS[2],3),(-29,12.6,18,"5b8fd0","TOYS","duck","e2574c","f4bf4f",CS[0],3),(43,13.6,15.5,"f0c560","FLOWERS","flower","3a7a52","7cc35a",CS[2],2),(-43,13.6,15.5,"c9605a","PIZZA","pizza","2f8f5f",None,CS[0],2)]
+BK=[(0,14.6,18,"a394dc","BOOKS","book","2b2f58","63c0d6",CS[3],3),(-15,13.8,15.5,"e8975a","POST","mail","3f78c9","3f78c9",CS[0],2),(15,13.8,15.5,"5fb59a","CAKES","bread","b5533c","e2574c",CS[1],2),(29,12.6,18.5,"e27d92","DENTIST","tooth","3f9aa8",None,CS[2],3),(-29,12.6,18,"7fabe0","TOYS","duck","e2574c","f4bf4f",CS[0],3),(43,13.6,15.5,"f0c560","FLOWERS","flower","3a7a52","7cc35a",CS[2],2),(-43,13.6,15.5,"c9605a","PIZZA","pizza","2f8f5f",None,CS[0],2)]
 for i,(x,w,h,c,t,ic,s_,a,cs,f) in enumerate(BK): shop(x,-16.9,180,w,h,c,t,ic,s_,a,cs,floors=f,seed=i+11)
 # both ends of the road are closed by buildings, so there is never an empty hole
 for g in (-1,1): [shop(g*58,y,(-90 if g>0 else 90),w,h,c,t,ic,s_,a,CS[(k+1)%4],floors=f,seed=30+k+g) for k,(y,w,h,c,t,ic,s_,a,f) in enumerate(((-4,14,19,"e8b04f","CINEMA","note","b5533c","e2574c",3),(11,13,16,"5fa8a0","CAFE","bread","2b2f58","f4bf4f",2),(-19,13,17,"d9788a","TOYS","duck","3f78c9",None,2)))]
-TC=("e9c98a","6f93b5","d98a7a","5f7f86","c9a4b8","8fb59a","e6b07a","7a86b8","b9605a")
-for row,(y,h0,h1) in enumerate(((27,20,30),(40,26,40),(56,30,52),(76,36,60))):
-    for i in range(-5-row,6+row): R.random()<.93 and tower(i*12.5+(row%2)*6+R.uniform(-1,1),y+R.uniform(-1,1),R.uniform(8,10),R.uniform(7,9),R.uniform(h0,h1),TC[(i*3+row*5)%9],0,i+row*40)
-for row,(y,h0,h1) in enumerate(((-38,20,30),(-52,28,46),(-70,36,58))):
-    for i in range(-5-row,6+row): tower(i*12.5+(row%2)*6+R.uniform(-1,1),y+R.uniform(-1,1),R.uniform(8,10),8,R.uniform(h0,h1),TC[(i*2+row*4)%9],180,i+row*50+300)
-for g in (-1,1):
-    for k in range(3):
-        for j in range(5): tower(g*(76+k*14),-34+j*15+k*5,9,9,R.uniform(22,34+k*10),TC[(j+k*2)%9],0,700+j+k*9)
 # ---- street things
 for x,c in ((-22.5,0),(22,1),(36,0),(-36,1)): tree((x,3.3,.3),1.05,c,True)
 for x,c in ((-22,1),(-8,0),(8,2),(22,0),(36,1),(-36,0)): tree((x,-10.9,.3),.95,c,True)
-for x in (-12.2,13.2,29,-29): lamp2(x,2.5)
+for x in (-14.2,14.2,29,-29): lamp2(x,2.5)
 for x in (-16.5,-15,16.5,18,31,-31.5): bollard(x,2.3)
-for x in (-11,-4,4,11,18,-18,28): bollard(x,-10)
-bench(-16,10.9); bench(25.5,10.9); bench(-15,-15.6,180); bench(15,-15.6,180); bin_(-9.7,11.2); bin_(8.9,11.2,"3f78c9"); bin_(4.3,-15.6); hydrant(17.5,3.2); hydrant(-26,3); post(-19.4,3.2); post(-11,-15.5)
+for x in (-11.5,11.5,18,-18,28): bollard(x,-10)
+bench(-16,10.9); bench(25.5,10.9); bench(-15,-15.6,180); bench(15,-15.6,180); bin_(-21,11.4); bin_(21,11.4,"3f78c9"); bin_(4.3,-15.6); hydrant(18,3.2); hydrant(-26,3); post(-19.4,3.2); post(-11,-15.5)
 bunting((-22,12,9.4),(-7.6,-16.6,9.6)); bunting((7.8,12,9.5),(7.4,-16.6,9.6)); bunting((22,12,9.4),(22,-16.6,9.6)); bunting((-7.4,12.1,8.9),(7.4,12.1,8.9),.5,19)
-for x,y,c,r in ((-26,-7.9,"e2574c",0),(-40,-7.9,"f4bf4f",0),(30,-7.9,"5d9fe0",0),(42,-7.9,"7cc35a",180),(-40,0,"fffaf0",180),(-27,.0,"8f7bd0",180)): car((x,y,.05),c,r,1.35)
-def cloud(x,y,z,s,seed): q=random.Random(seed); melt([((a,0,.0+.32*(1-abs(a)/2.6)),.62*(1.25-abs(a)/2.6),(1.1,.7,.9)) for a in (-2.1,-1.3,-.5,.4,1.2,2.0)]+[((-.5,0,.75),.62),((.5,-.1,.95),.7),((1.2,0,.55),.5)],M("f6f6f2",.9,0,.25),E((x,y,z),None,s=s),.1,5)
+for x,y,c,r in ((-26,-7.9,"e2574c",0),(-40,-7.9,"f4bf4f",0),(30,-7.9,"5d9fe0",0),(42,-7.9,"7cc35a",180),(-15,-7.9,"fffaf0",0)): car((x,y,.05),c,r,1.35)
+CL=melt([((a,0,h),r_,(1.15,.8,.92)) for a,h,r_ in ((-2.4,.0,.42),(-1.7,.12,.62),(-.8,.3,.85),(.2,.45,1.0),(1.2,.25,.8),(2.0,.05,.58),(2.6,-.05,.38))],M("f4f5f3",.95,0,.35),E((0,0,-600)),.09,6)
+def cloud(x,y,z,s,seed): o=CL.copy(); sc.collection.objects.link(o); o.parent=E((x,y,z),None,(0,0,0 if abs(y)>100 else 90),s); o.scale=(1+.2*(seed%3),1,1-.1*(seed%2))
 for i,(x,y,z,s) in enumerate(((-70,150,82,8),(-20,170,96,9),(36,150,84,9),(84,170,98,8),(-118,170,92,9),(125,150,84,8),(-60,-150,80,8),(0,-160,92,9),(62,-150,82,8),(150,0,84,9),(160,-50,94,8),(150,60,92,8),(-150,0,84,9),(-155,50,92,8))): cloud(x,y,z,s,i)
+# ---- the city behind (last: thousands of pieces)
+TC=("e9c98a","6f93b5","d98a7a","5f7f86","c9a4b8","8fb59a","e6b07a","7a86b8","b9605a")
+TW=[pack(lambda:tower(0,0,(9.5,8.2,10)[i%3],(8,9,7.5)[i%3],20+(i*17%19)*2.1,TC[i%9],0,i)) for i in range(18)]; TH=[20+(i*17%19)*2.1 for i in range(18)]
+def put(x,y,r,lo,hi): L=[i for i in range(18) if lo<=TH[i]<=hi]; o=obj(TW[R.choice(L)],None,None,(x,y,0),(0,0,r),smooth=False)
+for row,(y,h0,h1) in enumerate(((28,20,32),(41,26,44),(57,30,52),(77,36,64))):
+    for i in range(-5-row,6+row): put(i*12.5+(row%2)*6+R.uniform(-1,1),y+R.uniform(-1,1),0,h0,h1)
+for row,(y,h0,h1) in enumerate(((-38,20,32),(-52,26,46),(-70,36,64))):
+    for i in range(-5-row,6+row): put(i*12.5+(row%2)*6+R.uniform(-1,1),y+R.uniform(-1,1),180,h0,h1)
+for g in (-1,1):
+    for k in range(3):
+        for j in range(5): put(g*(76+k*14),-34+j*15+k*5,g*-90,20,36+k*12)

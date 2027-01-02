@@ -30,8 +30,12 @@ def rb(p,s,m,bev=.07,r=(0,0,0),par=None,seg=4):      # rounded box
         if q>.001: bmesh.ops.bevel(b,geom=b.edges[:],offset=q,segments=seg,profile=.5,affect="EDGES")
         b.to_mesh(me); b.free(); big=max(s)
         for pl in me.polygons: pl.use_smooth=True
-        _c[k]=me
-    o=obj(_c[k],m,par,p,r); w=o.modifiers.new("w","WEIGHTED_NORMAL"); w.keep_sharp=False; return o
+        # flat sides stay flat, only the round edges bend the light (worked out once per shape)
+        V3=[V((0,0,0)) for _ in me.vertices]
+        for pl in me.polygons:
+            for v in pl.vertices: V3[v]+=pl.normal*pl.area**2
+        me.normals_split_custom_set_from_vertices([v.normalized() for v in V3]); _c[k]=me
+    return obj(_c[k],m,par,p,r)
 def cyl(p,r,h,m,r2=None,bev=.06,n=40,rot=(0,0,0),par=None):
     me=bpy.data.meshes.new("c"); b=bmesh.new(); r2=r if r2 is None else r2; pts=[]; q=min(bev,h*.45,max(.001,min(r,r2)*.9))
     for a in range(9): t=a/8*pi/2; pts.append((r-q+q*sin(t),-h/2+q-q*cos(t)))
@@ -50,7 +54,14 @@ def tube(pts,w,m,par=None):
     c=bpy.data.curves.new("u","CURVE"); c.dimensions="3D"; c.bevel_depth=w; c.bevel_resolution=4; c.use_fill_caps=True; s=c.splines.new("NURBS"); s.points.add(len(pts)-1); s.use_endpoint_u=True; s.order_u=3
     for q,p in zip(s.points,pts): q.co=(*p,1)
     c.materials.append(mt(m)); o=bpy.data.objects.new("u",c); sc.collection.objects.link(o); o.parent=par; return o
-def melt(parts,m,par=None,vox=.035,smooth=6,cut=()):      # many soft lumps -> one smooth piece (hair, hats, clay). parts: (place, size, squash, turn)
+_mc={}
+def melt(parts,m,par=None,vox=.035,smooth=6,cut=()):      # same lumps again = same shape, no need to work it out twice
+    k=None if cut else (repr(parts),m.name,vox,smooth)
+    if k and k in _mc: return obj(_mc[k],None,par)
+    o=melt_(parts,m,par,vox,smooth,cut)
+    if k: _mc[k]=o.data
+    return o
+def melt_(parts,m,par=None,vox=.035,smooth=6,cut=()):      # many soft lumps -> one smooth piece (hair, hats, clay). parts: (place, size, squash, turn)
     if "sp" not in _c: q=bmesh.new(); bmesh.ops.create_uvsphere(q,u_segments=20,v_segments=12,radius=1); _c["sp"]=([v.co.copy() for v in q.verts],[[v.index for v in f.verts] for f in q.faces]); q.free()
     S,F=_c["sp"]; vs=[]; fs=[]; Eu=__import__("mathutils").Euler
     for q in parts:
@@ -205,24 +216,32 @@ def cam(p,at,lens=35,f=0,focus=None,roll=0): CAM.location=p; CAM.rotation_euler=
 def setup(w,spp):
     sc.render.engine="CYCLES"; c=sc.cycles; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=1; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; c.seed=3; c.use_light_tree=False; c.debug_bvh_type="DYNAMIC_BVH"
     sc.view_settings.view_transform="Khronos PBR Neutral"; sc.render.resolution_x=w; sc.render.resolution_y=w*9//16; sc.render.use_persistent_data=True; sc.render.image_settings.file_format="JPEG"; sc.render.image_settings.quality=95
-def weld(keep=()):      # everything that never moves becomes one thing (much faster to draw). keep = things that move
+def pack(fn):      # build something once, get one mesh back that can be placed many times
+    a=set(sc.objects); fn(); o=weld(only=[x for x in sc.objects if x not in a]); me=o.data; bpy.data.objects.remove(o); return me
+def weld(keep=(),only=None):      # everything that never moves becomes one thing (much faster to draw). keep = things that move
     kp=set()
     for k in keep: kp.add(k); kp.update(k.children_recursive)
-    dg=bpy.context.evaluated_depsgraph_get(); dg.update(); V_=[];F_=[];MI=[];SMO=[];mats=[];mi={};n=0; gone=[]
-    for o in list(sc.objects):
+    dg=bpy.context.evaluated_depsgraph_get(); dg.update(); V_=[];F_=[];MI=[];SMO=[];mats=[];mi={};n=0; gone=[]; ca={}
+    for o in (only or list(sc.objects)):
+        if only and o.type=="EMPTY": gone.append(o); continue
+        if o.type=="MESH" and o.data.name.startswith("town"): continue
+        if o.hide_render and o not in kp: gone.append(o); continue
         if o in kp or o.type not in("MESH","CURVE","FONT"): continue
         if o.matrix_world.translation.z<-400: continue
-        ev=o.evaluated_get(dg); me=ev.to_mesh(); mw=np.array(o.matrix_world); c=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get("co",c); c=c.reshape(-1,3)@mw[:3,:3].T+mw[:3,3]; ms=[s.material for s in o.material_slots] or [None]
-        ix=[]
-        for m in ms:
+        key=o.data.name_full if o.type=="MESH" and not o.modifiers else None
+        if key and key in ca: c0,lt,lv,pm,sm,cn0=ca[key]
+        else:
+            ev=o if key else o.evaluated_get(dg); me=o.data if key else ev.to_mesh(); c0=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get("co",c0); c0=c0.reshape(-1,3); lt=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get("loop_total",lt); lv=np.empty(len(me.loops),np.int32); me.loops.foreach_get("vertex_index",lv); pm=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get("material_index",pm); sm=np.empty(len(me.polygons),bool); me.polygons.foreach_get("use_smooth",sm); cn0=np.empty(len(me.loops)*3,np.float32); me.corner_normals.foreach_get("vector",cn0); cn0=cn0.reshape(-1,3)
+            if key: ca[key]=(c0,lt,lv,pm,sm,cn0)
+            else: ev.to_mesh_clear()
+        mw=np.array(o.matrix_world); c=c0@mw[:3,:3].T+mw[:3,3]; cn=cn0@np.linalg.inv(mw[:3,:3]); cn/=np.linalg.norm(cn,axis=1,keepdims=True)+1e-9; ix=[]
+        for m in ([q.material for q in o.material_slots] or [None]):
             k=m.name if m else ""
             if k not in mi: mi[k]=len(mats); mats.append(m)
             ix.append(mi[k])
-        lt=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get("loop_total",lt); lv=np.empty(len(me.loops),np.int32); me.loops.foreach_get("vertex_index",lv); pm=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get("material_index",pm); sm=np.empty(len(me.polygons),bool); me.polygons.foreach_get("use_smooth",sm); cn=np.empty(len(me.loops)*3,np.float32); me.corner_normals.foreach_get("vector",cn); cn=cn.reshape(-1,3)@np.linalg.inv(mw[:3,:3]); cn/=np.linalg.norm(cn,axis=1,keepdims=True)+1e-9
-        if np.linalg.det(mw[:3,:3])<0: pass
-        V_.append(c); F_.append((lt,lv+n,cn)); MI.append(np.array(ix)[np.minimum(pm,len(ix)-1)]); SMO.append(sm); n+=len(c); ev.to_mesh_clear(); gone.append(o)
+        V_.append(c); F_.append((lt,lv+n,cn)); MI.append(np.array(ix)[np.minimum(pm,len(ix)-1)]); SMO.append(sm); n+=len(c); gone.append(o)
     me=bpy.data.meshes.new("town"); lt=np.concatenate([f[0] for f in F_]); lv=np.concatenate([f[1] for f in F_]); me.vertices.add(n); me.vertices.foreach_set("co",np.concatenate(V_).astype(np.float32).ravel()); me.loops.add(len(lv)); me.loops.foreach_set("vertex_index",lv); me.polygons.add(len(lt)); me.polygons.foreach_set("loop_start",np.concatenate([[0],np.cumsum(lt)[:-1]]).astype(np.int32)); [me.materials.append(m) for m in mats]; me.polygons.foreach_set("material_index",np.concatenate(MI).astype(np.int32)); me.polygons.foreach_set("use_smooth",np.concatenate(SMO)); me.update(calc_edges=True); me.normals_split_custom_set(np.concatenate([f[2] for f in F_]))
-    bpy.data.batch_remove(gone); o=bpy.data.objects.new("town",me); sc.collection.objects.link(o); print("WELD",len(gone),"things",len(lt),"faces"); return o
+    bpy.data.batch_remove(gone); o=bpy.data.objects.new("town",me); sc.collection.objects.link(o); only or print("WELD",len(gone),"things",len(lt),"faces"); return o
 def haze(c="d3ecf7",near=12,far=150,top=.6):      # far things melt into the bright air
     for m in bpy.data.materials:
         m.cycles.emission_sampling="NONE"      # or every thing in town counts as a lamp: 10x slower
