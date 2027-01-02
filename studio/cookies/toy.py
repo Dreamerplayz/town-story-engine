@@ -51,10 +51,11 @@ def tube(pts,w,m,par=None):
     for q,p in zip(s.points,pts): q.co=(*p,1)
     c.materials.append(mt(m)); o=bpy.data.objects.new("u",c); sc.collection.objects.link(o); o.parent=par; return o
 def melt(parts,m,par=None,vox=.035,smooth=6,cut=()):      # many soft lumps -> one smooth piece (hair, hats, clay). parts: (place, size, squash, turn)
-    me=bpy.data.meshes.new("h"); b=bmesh.new()
+    if "sp" not in _c: q=bmesh.new(); bmesh.ops.create_uvsphere(q,u_segments=20,v_segments=12,radius=1); _c["sp"]=([v.co.copy() for v in q.verts],[[v.index for v in f.verts] for f in q.faces]); q.free()
+    S,F=_c["sp"]; vs=[]; fs=[]; Eu=__import__("mathutils").Euler
     for q in parts:
-        p,r,s,t=(list(q)+[(1,1,1),(0,0,0)][len(q)-2:])[:4]; X=Mx.Translation(p)@Mx.LocRotScale(None,__import__("mathutils").Euler([rad(a) for a in t]),V(s)*r); bmesh.ops.create_uvsphere(b,u_segments=24,v_segments=14,radius=1,matrix=X)
-    b.to_mesh(me); b.free(); return bake(obj(me,m,None),vox,smooth,cut,par)
+        p,r,s,t=(list(q)+[(1,1,1),(0,0,0)][len(q)-2:])[:4]; X=Mx.LocRotScale(V(p),Eu([rad(a) for a in t]),V(s)*r); n=len(vs); vs+=[X@v for v in S]; fs+=[[i+n for i in f] for f in F]
+    me=bpy.data.meshes.new("h"); me.from_pydata(vs,[],fs); return bake(obj(me,m,None),vox,smooth,cut,par)
 def bake(o,vox,smooth,cut,par):
     r=o.modifiers.new("r","REMESH"); r.mode="VOXEL"; r.voxel_size=vox; r.use_smooth_shade=True
     for c in cut: q=o.modifiers.new("x","BOOLEAN"); q.operation="DIFFERENCE"; q.object=c; q.solver="EXACT"
