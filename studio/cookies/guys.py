@@ -46,12 +46,12 @@ def tee(c): return lambda s:(cookie(s.body,(0,-.5,1.1),(90,0,0),.5,seed=5),rb((0
 def denim(s): b=s.body; rb((0,-.5,1),(.5,.05,1.98),"fffaf0",.02,par=b); [(rb((g*.62,-.51,1.25),(.5,.07,.36),"7fb0e6",.04,par=b),rb((g*.34,-.45,1.9),(.42,.3,.2),"a9ccf3",.06,(16,g*12,g*20),b)) for g in (-1,1)]; rb((0,0,.06),(2.05,1.05,.16),"7fb0e6",.04,par=b)
 def bands(c): return lambda s:[rb((0,0,z),(2.03,1.03,.22),c,.03,par=s.body) for z in (.35,.85,1.35)]
 def zipc(c): return lambda s:(strings(s),rb((0,-.51,.95),(.07,.05,1.85),"ffffff",.02,par=s.body),rb((0,.42,1.92),(1.5,.6,.45),c,.2,par=s.body))
-G2=[("pale","6ec3ff","2f3a5c",1.0,"happy",bangs("6a3d26",13,.73,.5,.15,.19,.03,part=-.34,sweep=.3,seed=2,jag=.02,puff=.02),hoodie("50a9ea"),"b9704c"),
-("peach","2f3142","6a7bb0",.5,"smug",bangs("f3dc9c",15,.73,.46,.15,.17,.13,seed=4,jag=.07,puff=.02,top=[((.34*cos(i*1.05),.34*sin(i*1.05)+.05,1.5),.15,(.75,.75,1.9),(-32*sin(i*1.05),32*cos(i*1.05),0)) for i in range(6)]+[((0,.05,1.55),.16,(.8,.8,1.8))]),tee("3f4258"),None),
-("tan","38b98a","2b3350",1.0,"smile",bangs("2b2431",30,.735,.52,.3,.12,0,jag=.006,seed=3,flat=.5),zipc("2c9c74"),None),
-("pale","fff3df","6b4a36",.55,"joy",puffs("ea6a34",3),apron("ffb52e","ea9416"),"b9704c"),
-("peach","ffffff","3d4f8a",.95,"wink",bangs("4f86f0",13,.72,-.02,-.25,.19,.07,lean=-.2,seed=8,jag=.06,puff=.01),bands("ff6b6b"),None),
-("brown","92bdf0","4b3a34",1.0,"yum",beanie_bangs("ff8a5c","e86d3f","3a2722"),denim,None)]
+G2=[("pale","6ec3ff","2f3a5c",1.0,"happy",real(15214479618,"8a5430",.09),hoodie("50a9ea"),"b9704c"),
+("peach","2f3142","6a7bb0",.5,"smug",real(98986249321859,"f0cf85",.24,gain=1.25),tee("3f4258"),None),
+("tan","38b98a","2b3350",1.0,"smile",real(105815102574582,"332b3c",.05),zipc("2c9c74"),None),
+("pale","fff3df","6b4a36",.55,"joy",real(74692916709346,"ef7436",.04,gain=1.3),apron("ffb52e","ea9416"),"b9704c"),
+("peach","ffffff","3d4f8a",.95,"wink",real(81345323348471,None,.03,bright=1.25),bands("ff6b6b"),None),
+("brown","92bdf0","4b3a34",1.0,"yum",real(16188665893,None,.04),denim,None)]
 SET=A[3] if len(A)>3 else "1"; BASE=0
 if SET=="2": G=G2; BASE=6
 B=("ffd58f","a9d8fb","ffb5ac","a9e8cf","ffe48a","dcc0fa"); rb((0,3.2,4),(80,.5,30),"fffaf3",.02)

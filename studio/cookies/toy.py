@@ -151,6 +151,19 @@ YE="ffd02e"; YD="f0b41c"
 def raincoat(s): 
     b=s.body; rb((0,-.505,1.0),(.07,.05,1.98),YD,.02,par=b); [cyl((.17,-.52,z),.055,.05,"fff6dc",bev=.02,n=24,rot=(90,0,0),par=b) for z in (1.55,1.0,.45)]; rb((0,0,.05),(2.05,1.05,.14),YD,.05,par=b)
 def Frog(mood="happy"): return Toy("pale",YE,"2f4a80","ffffff",.6,mood,froghat,raincoat,cuff=YD,frk="b9704c")
+# real Roblox catalog hair (detailed strands). tint = new colour, up = lift so the eyes stay clear, k = (width, depth, height)
+def real(i,tint=None,up=0,k=(1,1,1),fwd=0,bright=1,gain=1.5,turn=0):
+    def f(par):
+        a=np.load(SC+"hair/a%d.npz"%i); q=a["v"]; o=dict(HatAttachment=1.2,HairAttachment=1.2).get(str(a["at"]),1.2); v=np.stack([-q[:,0]*k[0],q[:,2]*k[1]-fwd,q[:,1]*k[2]+o+up],1); uv=a["u"]
+        fc=a["f"]; _,w_=np.unique(np.round(v,2),axis=0,return_inverse=True); _,k1=np.unique(np.sort(w_.ravel()[fc],1),axis=0,return_index=True); fc=fc[np.sort(k1)]      # no doubled-up faces: they turn black
+        me=bpy.data.meshes.new("hair"); me.from_pydata(v.tolist(),[],fc.tolist()); l=me.uv_layers.new(); idx=[c.vertex_index for c in me.loops]; l.data.foreach_set("uv",np.stack([uv[idx,0],1-uv[idx,1]],1).ravel())
+        m=bpy.data.materials.new("hair"); m.use_nodes=True; nt=m.node_tree; b=nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value=.55; b.inputs["Specular IOR Level"].default_value=.3; t=nt.nodes.new("ShaderNodeTexImage"); im=t.image=bpy.data.images.load(str(a["t"]),check_existing=True); out=t.outputs[0]
+        if tint:      # keep the light and dark of the strands, change the colour
+            px=np.array(im.pixels[:]).reshape(-1,4); g=px[:,:3]@np.array([.3,.59,.11]); g=g[px[:,3]>.5]; lo,hi=np.percentile(g,[4,96]); lo,hi=(c/12.92 if c<.04 else ((c+.055)/1.055)**2.4 for c in (lo,hi)); w=nt.nodes.new("ShaderNodeRGBToBW"); r=nt.nodes.new("ShaderNodeMapRange"); r.inputs["From Min"].default_value=lo; r.inputs["From Max"].default_value=max(hi,lo+.01); r.inputs["To Min"].default_value=.38; r.inputs["To Max"].default_value=gain
+            x=nt.nodes.new("ShaderNodeVectorMath"); x.operation="SCALE"; x.inputs[0].default_value=lin(H(tint)); nt.links.new(out,w.inputs[0]); nt.links.new(w.outputs[0],r.inputs["Value"]); nt.links.new(r.outputs[0],x.inputs["Scale"]); out=x.outputs[0]
+        else: h=nt.nodes.new("ShaderNodeHueSaturation"); h.inputs["Value"].default_value=bright; nt.links.new(out,h.inputs["Color"]); out=h.outputs[0]
+        nt.links.new(out,b.inputs["Base Color"]); ac=nt.nodes.new("ShaderNodeMath"); ac.operation="GREATER_THAN"; ac.inputs[1].default_value=.6; nt.links.new(t.outputs["Alpha"],ac.inputs[0]); nt.links.new(ac.outputs[0],b.inputs["Alpha"]); sc.cycles.transparent_max_bounces=32; return obj(me,m,par,r=(0,0,turn))
+    return f
 # hairstyles (all different)
 def hr(c,parts,vox=.03,sm=5): return lambda par:melt(parts,M(c,.38,.25),par,vox,sm)
 cap_=lambda z=1.08,r=.7,f=-.02:[((0,.06,z-.1),r,(1,1,.62)),((0,.16,.78),.66,(1.02,.9,.9))]
