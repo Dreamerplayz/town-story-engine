@@ -1,0 +1,2 @@
+R=/tmp/claude-0/s/579139748297/scratchpad/ref2; cd /home/user/cocajolaoffical/town-story-engine/studio/cookies; run(){ blender -b -P $1 -- $2 $3 ${5:-20} $4; }
+(run test4.py $R/u4.jpg 960 happy; run test2.py $R/u1.jpg 960 wide) > $R/a.log 2>&1 & (run test4.py $R/u2.jpg 960 shock; run faces.py $R/fc.jpg 1400) > $R/b.log 2>&1 & wait; grep -hE "Error|line [0-9]" $R/a.log $R/b.log | grep -v CUEW | head; echo ok
