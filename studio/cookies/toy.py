@@ -91,10 +91,11 @@ def paint(c,glow=0):      # flat colour with no shine, so faces stay solid and b
         _m[k]=m
     return _m[k]
 # sizes measured from the look the user wants: eyes round-ish and low, pure black, thick even lines, chunky mouths
-def face(kind,par,ez=.545,ex=.21,mz=.235,blush=None,frk="b9704c"):
+def face(kind,par,ez=.545,ex=.21,mz=.235,blush=None,frk="b9704c",blink=False):
     BK=paint("000000"); RED=paint("f2283a",.35); WHT=paint("ffffff",.35); T=.025; o=[]
     d=lambda p,m=BK,k=0:o.append(decal(p,m,par,k)); U=lambda x,z,w,h,t=T:stroke(lambda u:(x-w/2*cos(u*pi),z+h*sin(u*pi)),t,18)
     eye={"joy":"^","yum":"^","ouch":"^","proud":"u","sleepy":"u","gloomy":"u","wink":"w","smug":"m","mad":"h","evil":"h","huh":"m","talkmad":"h"}.get(kind,"o")
+    if blink and eye in "owmh": eye="u"
     for g in (-1,1):
         x=g*ex; k=eye if eye not in "wm" else {"w":("o","^"),"m":("b","h")}[eye][g>0]
         if k=="^": d(stroke(lambda u:(x+(u-.5)*.19,ez-.05+.105*(1-abs(2*u-1))),.03,12))
@@ -134,6 +135,16 @@ class Toy:
             if cuff: rb((0,0,.3-L+.06),(1.03,1.03,.13),cuff,.06,par=a)
         s.fo=face(mood,s.neck,**s.fk); hair and hair(s.neck); extra and extra(s)
     def mood(s,k): [bpy.data.objects.remove(o) for o in s.fo]; s.fo=face(k,s.neck,**s.fk); return s
+    def look(s,k,blink=False):      # swap the face without building it again
+        if not hasattr(s,"fc"): s.fc={}; [bpy.data.objects.remove(o) for o in s.fo]; s.fo=[]
+        q=(k,blink)
+        if q not in s.fc: s.fc[q]=face(k,s.neck,blink=blink,**s.fk)
+        for a,l in s.fc.items():
+            for o in l: o.hide_render=a!=q or s.off
+    off=False
+    def show(s,on):
+        s.off=not on
+        for o in s.root.children_recursive: o.hide_render=not on
     def pose(s,p=(0,0,0),yaw=0,arms=((0,4),(0,4)),legs=(0,0),head=(0,0,0),lean=0,up=0,k=1):      # arms: (forward, out[, in-turn]); head: (up, turn, tilt); lean + = forward
         s.root.location=p; s.root.rotation_euler=(rad(lean),0,rad(yaw)); s.root.scale=(k,)*3; s.body.location=(0,0,2+up)
         for a,q,g in zip(s.arms,arms,(-1,1)): a.rotation_mode="XYZ"; a.rotation_euler=(rad(-q[0]),rad(-g*q[1]),rad(g*q[2]) if len(q)>2 else 0)
@@ -192,8 +203,35 @@ def light(kind,p,at,e,c=(1,1,1),size=1,cone_=60):
 CAM=bpy.data.objects.new("cam",bpy.data.cameras.new("cam")); sc.collection.objects.link(CAM); sc.camera=CAM
 def cam(p,at,lens=35,f=0,focus=None,roll=0): CAM.location=p; CAM.rotation_euler=(V(at)-V(p)).to_track_quat("-Z","Y").to_euler(); CAM.rotation_euler.rotate_axis("Z",rad(roll)); c=CAM.data; c.lens=lens; c.clip_end=3000; c.dof.use_dof=f>0; c.dof.aperture_fstop=f or 1; c.dof.focus_distance=(V(focus or at)-V(p)).length
 def setup(w,spp):
-    sc.render.engine="CYCLES"; c=sc.cycles; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.max_bounces=4; c.diffuse_bounces=3; c.glossy_bounces=2; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; c.seed=3
+    sc.render.engine="CYCLES"; c=sc.cycles; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser="OPENIMAGEDENOISE"; c.max_bounces=3; c.diffuse_bounces=2; c.glossy_bounces=1; c.sample_clamp_indirect=4; c.caustics_reflective=c.caustics_refractive=False; c.seed=3; c.use_light_tree=False; c.debug_bvh_type="DYNAMIC_BVH"
     sc.view_settings.view_transform="Khronos PBR Neutral"; sc.render.resolution_x=w; sc.render.resolution_y=w*9//16; sc.render.use_persistent_data=True; sc.render.image_settings.file_format="JPEG"; sc.render.image_settings.quality=95
+def weld(keep=()):      # everything that never moves becomes one thing (much faster to draw). keep = things that move
+    kp=set()
+    for k in keep: kp.add(k); kp.update(k.children_recursive)
+    dg=bpy.context.evaluated_depsgraph_get(); dg.update(); V_=[];F_=[];MI=[];SMO=[];mats=[];mi={};n=0; gone=[]
+    for o in list(sc.objects):
+        if o in kp or o.type not in("MESH","CURVE","FONT"): continue
+        if o.matrix_world.translation.z<-400: continue
+        ev=o.evaluated_get(dg); me=ev.to_mesh(); mw=np.array(o.matrix_world); c=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get("co",c); c=c.reshape(-1,3)@mw[:3,:3].T+mw[:3,3]; ms=[s.material for s in o.material_slots] or [None]
+        ix=[]
+        for m in ms:
+            k=m.name if m else ""
+            if k not in mi: mi[k]=len(mats); mats.append(m)
+            ix.append(mi[k])
+        lt=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get("loop_total",lt); lv=np.empty(len(me.loops),np.int32); me.loops.foreach_get("vertex_index",lv); pm=np.empty(len(me.polygons),np.int32); me.polygons.foreach_get("material_index",pm); sm=np.empty(len(me.polygons),bool); me.polygons.foreach_get("use_smooth",sm); cn=np.empty(len(me.loops)*3,np.float32); me.corner_normals.foreach_get("vector",cn); cn=cn.reshape(-1,3)@np.linalg.inv(mw[:3,:3]); cn/=np.linalg.norm(cn,axis=1,keepdims=True)+1e-9
+        if np.linalg.det(mw[:3,:3])<0: pass
+        V_.append(c); F_.append((lt,lv+n,cn)); MI.append(np.array(ix)[np.minimum(pm,len(ix)-1)]); SMO.append(sm); n+=len(c); ev.to_mesh_clear(); gone.append(o)
+    me=bpy.data.meshes.new("town"); lt=np.concatenate([f[0] for f in F_]); lv=np.concatenate([f[1] for f in F_]); me.vertices.add(n); me.vertices.foreach_set("co",np.concatenate(V_).astype(np.float32).ravel()); me.loops.add(len(lv)); me.loops.foreach_set("vertex_index",lv); me.polygons.add(len(lt)); me.polygons.foreach_set("loop_start",np.concatenate([[0],np.cumsum(lt)[:-1]]).astype(np.int32)); [me.materials.append(m) for m in mats]; me.polygons.foreach_set("material_index",np.concatenate(MI).astype(np.int32)); me.polygons.foreach_set("use_smooth",np.concatenate(SMO)); me.update(calc_edges=True); me.normals_split_custom_set(np.concatenate([f[2] for f in F_]))
+    bpy.data.batch_remove(gone); o=bpy.data.objects.new("town",me); sc.collection.objects.link(o); print("WELD",len(gone),"things",len(lt),"faces"); return o
+def haze(c="d3ecf7",near=12,far=150,top=.6):      # far things melt into the bright air
+    for m in bpy.data.materials:
+        m.cycles.emission_sampling="NONE"      # or every thing in town counts as a lamp: 10x slower
+        if not m.use_nodes or "hz" in m: continue
+        nt=m.node_tree; o=next((n for n in nt.nodes if n.type=="OUTPUT_MATERIAL"),None)
+        if not o or not o.inputs[0].links: continue
+        m["hz"]=1; a=o.inputs[0].links[0].from_socket; d=nt.nodes.new("ShaderNodeCameraData"); r=nt.nodes.new("ShaderNodeMapRange"); r.inputs["From Min"].default_value=near; r.inputs["From Max"].default_value=far; r.inputs["To Max"].default_value=top
+        lp=nt.nodes.new("ShaderNodeLightPath"); k=nt.nodes.new("ShaderNodeMath"); k.operation="MULTIPLY"; e=nt.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value=(*lin(H(c)),1); x=nt.nodes.new("ShaderNodeMixShader"); L=nt.links.new
+        L(d.outputs["View Distance"],r.inputs["Value"]); L(r.outputs[0],k.inputs[0]); L(lp.outputs["Is Camera Ray"],k.inputs[1]); L(k.outputs[0],x.inputs[0]); L(a,x.inputs[1]); L(e.outputs[0],x.inputs[2]); L(x.outputs[0],o.inputs[0])
 def shoot(fn): sc.render.filepath=fn; bpy.ops.render.render(write_still=True)
 # ------------------------------------------------ cookies
 def cookie(par=None,p=(0,0,0),r=(0,0,0),s=1,seed=1,dough="d99a52",chip="4a2a1c",bite=False):      # lies flat, looking up
